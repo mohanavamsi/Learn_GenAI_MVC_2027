@@ -164,7 +164,7 @@ Anthropic's **Constitutional AI** uses a written set of principles so the model 
 ## Demo 1: Base vs instruct model
 
 ```
-# base_vs_instruct.py
+# 3_Python_Programs/session_07_how_llms_are_trained/03_base_vs_instruct.py
 from transformers import pipeline
 
 prompt = "What is the capital of France?"
@@ -181,7 +181,7 @@ Point out: the base model often rambles or continues the pattern; the instruct m
 ## Demo 2: Training compute calculator
 
 ```
-# compute_calc.py
+# Simplified from 3_Python_Programs/session_07_how_llms_are_trained/01_compute_calculator.py
 def training_cost(params_b, tokens_t, gpu_flops=4e14, price_per_hour=2.0):
     flops = 6 * params_b * 1e9 * tokens_t * 1e12
     gpu_hours = flops / gpu_flops / 3600

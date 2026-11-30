@@ -67,6 +67,9 @@ LATER = {  # module: (sessions that need it, file that installs it)
     "sentence_transformers": ("Sessions 4, 13-15, 30", "requirements.txt"),
     "chromadb": ("Sessions 13-15, 23, 30", "requirements.txt"),
     "streamlit": ("Sessions 14, 29, 30", "requirements.txt"),
+    "fastapi": ("Session 29", "requirements.txt"),
+    "uvicorn": ("Session 29", "requirements.txt"),
+    "rank_bm25": ("Sessions 13, 30", "requirements.txt"),
     "mcp": ("Session 19", "requirements.txt"),
     "torch": ("Sessions 3, 5-7, 20-25", "requirements-gpu.txt"),
 }
@@ -140,7 +143,7 @@ if "--online" in sys.argv:
         try:
             from google import genai
             from common.config import GEMINI_MODEL
-            client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))   # keep a reference while the call runs
+            client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"), http_options={"timeout": 30_000})   # keep a reference while the call runs
             r = client.models.generate_content(model=GEMINI_MODEL, contents="Reply with the single word: ready")
             ok(f"Gemini ({GEMINI_MODEL}) answered: {(r.text or '').strip()!r}")
         except Exception as e:
@@ -151,7 +154,7 @@ elif "--models" in sys.argv:
         try:
             from google import genai
             from common.config import GEMINI_MODEL, GEMINI_EMBED_MODEL
-            client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+            client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"), http_options={"timeout": 30_000})
             chat, embed = [], []
             for m in client.models.list():
                 name = m.name.removeprefix("models/")

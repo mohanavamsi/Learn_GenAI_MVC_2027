@@ -13,11 +13,12 @@ Two big ideas today. First, **multi-agent systems**: splitting work among severa
 - Explain MCP: hosts, clients, servers; tools, resources, prompts
 - Build an MCP server in Python and connect it to Claude Desktop or Claude Code
 - Understand MCP security considerations
+- (New in 2027) Explain A2A, the Agent-to-Agent protocol, and how it complements MCP
 
 ## Prerequisites
 
 - Sessions 17-18
-- `pip install openai google-genai python-dotenv`, `pip install "mcp[cli]"`
+- `pip install openai google-genai python-dotenv`, `pip install "mcp[cli]>=1.2,<2"` (mcp 2.x renamed `FastMCP`, which this session uses; the course `requirements.txt` already pins it)
 
 ## 60-Minute Session Plan
 
@@ -229,6 +230,41 @@ Now ask: "Save a note for session 6: self-attention uses queries, keys and value
 | Data exfiltration combining tools | Be careful combining tools that read private data with tools that send data out |
 
 **Ecosystem:** official and community servers exist for GitHub, Slack, Google Drive, Postgres, filesystems, browsers, and many SaaS products. Directories and registries help discovery.
+
+## New in 2027: A2A - agents talking to agents
+
+MCP connects an agent to **tools and data**. **A2A (Agent-to-Agent)**, an open protocol started by Google and now
+run by the Linux Foundation, connects an agent to **other agents**: maybe built by another team, in another
+language, with another LLM. The two fit together: an agent uses MCP for its own tools, and A2A to delegate work.
+
+| | MCP | A2A |
+|---|---|---|
+| Connects | an agent and its tools / data | an agent and other agents |
+| Discovery | the client lists the server's tools | read the other agent's **Agent Card** at `/.well-known/agent-card.json` |
+| A request is | a tool call with arguments | a **task**: a message in, status + **artifacts** out |
+| The other side is | a function you can see | a black box: you never see its prompts, model or tools |
+
+Every A2A agent publishes an Agent Card (name, description, skills, URL) and accepts JSON-RPC 2.0 requests
+(method `message/send`). It answers with a Task that has a status (`working`, `completed`, `failed`,
+`input-required`...) and artifacts holding the results. Long tasks can stream updates instead.
+
+```
+# 3_Python_Programs/session_19_multi_agent_mcp/03_a2a_client.py  (the key part)
+card = requests.get(f"{BASE}/.well-known/agent-card.json").json()        # 1. discover
+print(card["name"], [s["id"] for s in card["skills"]])
+request = {"jsonrpc": "2.0", "id": 1, "method": "message/send", "params": {"message": {
+    "role": "user", "kind": "message", "messageId": str(uuid.uuid4()),
+    "parts": [{"kind": "text", "text": "Write a quiz about embeddings"}]}}}
+task = requests.post(card["url"], json=request).json()["result"]          # 2. delegate
+print(task["status"]["state"], task["artifacts"][0]["parts"][0]["text"])  # 3. read the result
+```
+
+`a2a_agent_server.py` is the other side: a small FastAPI "Quiz Writer" agent that publishes its card and
+handles the task with Gemini. Running `03_a2a_client.py` starts it, discovers it and delegates a quiz.
+The demo writes the protocol by hand so you can see every field; real projects use the official SDK
+(`pip install a2a-sdk`).
+
+!! Draw the picture: StudyBuddy (Session 30) could delegate "make a quiz" to a separate Quiz Writer agent over A2A, while it still uses MCP for its notes. Same idea as microservices, for agents.
 
 # Part 7 - Recap & Quiz (55:00 - 60:00)
 

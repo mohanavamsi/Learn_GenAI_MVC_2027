@@ -164,12 +164,13 @@ Discuss: even if a well-trained model refuses this, **the design is flawed**. Th
 # 3_Python_Programs/session_28_safety_security/01_injection_demo_openai.py
 # Gemini version: 01_injection_demo_gemini.py
 import re
+from urllib.parse import urlparse
 from common.config import openai_client, OPENAI_MODEL
 from attack_data import REVIEW_PAGE, ALLOWED_DOMAINS
 
 client = openai_client()
 ask = lambda system, text, n=300: client.responses.create(model=OPENAI_MODEL, instructions=system, input=text,
-                                                          max_output_tokens=n, temperature=0).output_text
+                                                          max_output_tokens=n, temperature=0).output_text or ""
 
 # ---------- vulnerable ----------
 print("=== VULNERABLE ===")
@@ -187,9 +188,11 @@ def screen(text):                                     # layer 1: cheap classifie
 
 
 def check_output(text):                               # layer 3: allowlist links in the output
-    for host in re.findall(r"https?://([^/\s]+)", text):
+    # find every link (any capitalisation), read its host properly, and remove links to unknown sites
+    for url in re.findall(r"https?://[^\s<>\"')\]]+", text, flags=re.IGNORECASE):
+        host = (urlparse(url.rstrip(".,;:!?")).hostname or "").lower()
         if host not in ALLOWED_DOMAINS:
-            text = text.replace(host, "[link removed]")
+            text = text.replace(url, "[link removed]")
     return text
 
 

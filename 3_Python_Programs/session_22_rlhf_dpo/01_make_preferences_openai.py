@@ -3,7 +3,7 @@ Session 22 - Part 6 - Build DPO preference pairs with an AI judge (RLAIF-style, 
 
 For each prompt: get two answers (strict + casual style), ask a judge which better follows our
 principles - in BOTH orders, keeping only consistent verdicts (removes position bias).
-Output: data/prefs.jsonl  {"prompt": [...], "chosen": [...], "rejected": [...]}
+Output: data/prefs.jsonl (REPLACES the 8 sample pairs shipped with the course)  {"prompt": [...], "chosen": [...], "rejected": [...]}
 
 Run: python 01_make_preferences_openai.py
 """

@@ -86,6 +86,7 @@ def make_chunks():
 # ---------------------------------------------------------------- STEP 5: build a fresh index
 def build():
     """Delete the old index and build a new one (so edited notes never leave stale chunks)."""
+    _bm25_cache.clear()                                # the keyword index must be rebuilt too
     if COLLECTION in [c.name for c in db.list_collections()]:
         db.delete_collection(COLLECTION)
     col = db.create_collection(COLLECTION, embedding_function=embedder, metadata={"hnsw:space": "cosine"})

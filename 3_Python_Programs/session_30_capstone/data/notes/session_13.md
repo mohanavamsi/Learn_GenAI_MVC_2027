@@ -118,7 +118,7 @@ Vectors capture meaning but can miss **exact terms**: product codes like "XR-229
 ## Demo 1: Semantic search with NumPy
 
 ```
-# search_numpy.py
+# Simplified from 3_Python_Programs/session_13_embeddings_vector_db/01_numpy_search.py
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
@@ -145,7 +145,7 @@ for q in ["my laptop won't turn on", "I want my money back", "internet not worki
 ## Demo 2: A persistent ChromaDB knowledge base with metadata
 
 ```
-# chroma_app.py
+# Simplified from 3_Python_Programs/session_13_embeddings_vector_db/02_chroma_knowledge_base.py
 import chromadb
 from chromadb.utils import embedding_functions
 
@@ -175,7 +175,7 @@ print(res["documents"])
 ## Demo 3: Hybrid search with BM25 + vectors + RRF
 
 ```
-# hybrid.py
+# Simplified from 3_Python_Programs/session_13_embeddings_vector_db/03_hybrid_search.py
 from rank_bm25 import BM25Okapi
 import numpy as np
 

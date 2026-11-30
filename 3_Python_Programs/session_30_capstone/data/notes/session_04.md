@@ -146,9 +146,9 @@ The word "bank" in "river bank" and "bank account" gets the **same** Word2Vec ve
 ## Demo 1: See how GPT-style models tokenize
 
 ```
-# tokens_demo.py
+# 3_Python_Programs/session_04_nlp_tokens_embeddings/02_tokenizers_tiktoken.py
 import tiktoken
-enc = tiktoken.get_encoding("cl100k_base")
+enc = tiktoken.get_encoding("o200k_base")     # tokenizer used by recent OpenAI models
 
 for text in ["Hello world!", "strawberry", "unbelievable",
              "Generative AI is amazing", "నమస్కారం", "    def foo():"]:
@@ -172,7 +172,7 @@ print(tok("Hello MVC viewers!"))   # input_ids, attention_mask
 ## Demo 3: Sentence embeddings and semantic similarity
 
 ```
-# embed_demo.py
+# Simplified from 3_Python_Programs/session_04_nlp_tokens_embeddings/04_semantic_similarity.py
 from sentence_transformers import SentenceTransformer, util
 model = SentenceTransformer("all-MiniLM-L6-v2")   # small, free, runs on CPU
 

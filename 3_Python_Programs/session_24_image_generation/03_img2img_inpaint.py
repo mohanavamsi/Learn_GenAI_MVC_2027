@@ -11,8 +11,13 @@ from diffusers import AutoPipelineForImage2Image, AutoPipelineForInpainting
 from PIL import Image, ImageDraw
 
 OUT = pathlib.Path(__file__).with_name("outputs")
+if not (OUT / "tea_stall.png").exists():
+    raise SystemExit("outputs/tea_stall.png not found - run 01_text_to_image.py first.")
+# pick the best device: an NVIDIA GPU (cuda), an Apple GPU (mps), or the CPU (works, but very slow)
+device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
+dtype = torch.float32 if device == "cpu" else torch.float16       # half precision only on GPUs
 init = Image.open(OUT / "tea_stall.png").convert("RGB").resize((512, 512))
-i2i = AutoPipelineForImage2Image.from_pretrained("stabilityai/sdxl-turbo", torch_dtype=torch.float16).to("cuda")
+i2i = AutoPipelineForImage2Image.from_pretrained("stabilityai/sdxl-turbo", torch_dtype=dtype).to(device)
 
 for s in (0.3, 0.6, 0.9):
     i2i(prompt="the same scene at night with fairy lights", image=init, strength=s,

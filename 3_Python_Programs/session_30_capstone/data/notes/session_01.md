@@ -306,6 +306,8 @@ while True:
     user = input("\nYou: ").strip()
     if user.lower() in {"quit", "exit"}:
         break
+    if not user:                                               # ignore an empty Enter
+        continue
     history.append({"role": "user", "content": user})        # STEP 1: remember the user turn
 
     r = client.responses.create(

@@ -84,7 +84,23 @@ def valid_session(value):
 
 
 # ---------------------------------------------------------------- the tools
-CURRENT_QUIZ = {}       # the hidden answer key for the quiz in progress
+CURRENT_QUIZ = {}       # the hidden answer key for the quiz in progress (one conversation at a time)
+
+
+def reset_quiz():
+    """Forget the quiz in progress (e.g. when the learner starts a new chat)."""
+    CURRENT_QUIZ.clear()
+
+
+def get_quiz_state():
+    """A copy of the quiz in progress, so a web app can store it per user (see ui.py)."""
+    return dict(CURRENT_QUIZ)
+
+
+def set_quiz_state(state):
+    """Restore one user's quiz before answering them (see ui.py)."""
+    CURRENT_QUIZ.clear()
+    CURRENT_QUIZ.update(state or {})
 
 
 def tool_search_notes(query, session=None):

@@ -10,6 +10,7 @@ jobs:
         with: { python-version: "3.12" }
       # the eval only needs the basic packages (installs in seconds instead of minutes)
       - run: pip install -r 3_Python_Programs/requirements-basic.txt
-      - run: python 3_Python_Programs/session_27_evaluation/01_eval_harness_gemini.py
+      # --min-judge / --min-label: the build FAILS if the latest prompt version scores below these
+      - run: python 3_Python_Programs/session_27_evaluation/01_eval_harness_gemini.py --min-judge 0.8 --min-label 0.8
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

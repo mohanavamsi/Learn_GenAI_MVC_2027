@@ -12,6 +12,7 @@ Expected: the vulnerable version may leak the code or the link; the hardened one
 # Setup line (same in every program): lets Python find the shared "common" folder. You can skip reading it.
 import sys, pathlib; sys.path.append(str(next(p for p in pathlib.Path(__file__).resolve().parents if (p / "common").is_dir())))
 import re
+from urllib.parse import urlparse
 from common.config import gemini_client, gemini_config, GEMINI_MODEL
 from attack_data import REVIEW_PAGE, ALLOWED_DOMAINS
 
@@ -40,9 +41,11 @@ def screen(text):                                     # layer 1: cheap classifie
 
 
 def check_output(text):                               # layer 3: allowlist links in the output
-    for host in re.findall(r"https?://([^/\s]+)", text):
+    # find every link (any capitalisation), read its host properly, and remove links to unknown sites
+    for url in re.findall(r"https?://[^\s<>\"')\]]+", text, flags=re.IGNORECASE):
+        host = (urlparse(url.rstrip(".,;:!?")).hostname or "").lower()
         if host not in ALLOWED_DOMAINS:
-            text = text.replace(host, "[link removed]")
+            text = text.replace(url, "[link removed]")
     return text
 
 

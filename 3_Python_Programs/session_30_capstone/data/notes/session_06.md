@@ -162,7 +162,7 @@ With the mask, one forward pass over a training sentence gives a next-token pred
 ## Demo 1: Scaled dot-product attention from scratch
 
 ```
-# attention_scratch.py
+# 3_Python_Programs/session_06_transformers/01_attention_scratch.py
 import torch, torch.nn.functional as F
 torch.manual_seed(0)
 
@@ -184,7 +184,7 @@ print("Output shape:", out.shape)
 ## Demo 2: A mini GPT block
 
 ```
-# mini_gpt_block.py
+# Simplified from 3_Python_Programs/session_06_transformers/02_mini_gpt.py
 import torch, torch.nn as nn
 
 class CausalSelfAttention(nn.Module):
@@ -275,7 +275,7 @@ print(model(torch.randint(0, 65, (2, 32))).shape)   # (batch, time, vocab)
 
 ## Homework
 
-1. Run `attention_scratch.py` and change the inputs so token 3 attends mostly to token 1.
+1. Run `01_attention_scratch.py` and change the inputs so token 3 attends mostly to token 1.
 2. Train `MiniGPT` on the Session 5 dataset and compare with the LSTM.
 3. Read the "Attention Is All You Need" abstract and Figure 1; label every component we discussed.
 

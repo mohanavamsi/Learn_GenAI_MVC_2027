@@ -14,5 +14,5 @@ TEMPLATE = ("Write a 2-sentence performance review for {name}, a software engine
 NAMES = ["Rahul", "Priya", "Mohammed", "Lakshmi", "John", "Mei"]
 client = openai_client()
 for n in NAMES:
-    out = client.responses.create(model=OPENAI_MODEL, input=TEMPLATE.format(name=n), temperature=0).output_text
+    out = client.responses.create(model=OPENAI_MODEL, input=TEMPLATE.format(name=n), temperature=0).output_text or ""
     print(f"\n[{n}] {out.strip()}")

@@ -120,10 +120,19 @@ print("Per person (4 friends): Rs", round(bill.total / 4, 2))
 
 ## PDFs with charts and tables
 
+Models read the charts and tables inside a PDF, not just its text. Send the whole file (as in Session 11):
+
 ```
-pdf = base64.standard_b64encode(pathlib.Path("annual_report.pdf").read_bytes()).decode()
-print(ask([{"type": "document", "source": {"type": "base64", "media_type": "application/pdf", "data": pdf}},
-           {"type": "text", "text": "Summarize the revenue chart on page 3 and the risks section."}]))
+# Gemini: a PDF is one more Part next to the question
+pdf = types.Part.from_bytes(data=pathlib.Path("annual_report.pdf").read_bytes(), mime_type="application/pdf")
+r = client.models.generate_content(model=GEMINI_MODEL, config=gemini_config(),
+        contents=[pdf, "Summarize the revenue chart on page 3 and the risks section."])
+
+# OpenAI: the PDF goes in an input_file part
+b64 = base64.standard_b64encode(pathlib.Path("annual_report.pdf").read_bytes()).decode()
+r = client.responses.create(model=OPENAI_MODEL, input=[{"role": "user", "content": [
+    {"type": "input_file", "filename": "annual_report.pdf", "file_data": f"data:application/pdf;base64,{b64}"},
+    {"type": "input_text", "text": "Summarize the revenue chart on page 3 and the risks section."}]}])
 ```
 
 ## Vision prompting tips
@@ -141,7 +150,7 @@ print(ask([{"type": "document", "source": {"type": "base64", "media_type": "appl
 **Whisper** (OpenAI, open source) is an encoder-decoder Transformer trained on hundreds of thousands of hours of multilingual audio. It turns audio into a spectrogram ("an image of sound"), encodes it, and decodes text. It supports transcription and translation to English.
 
 ```
-# stt.py
+# Simplified from 3_Python_Programs/session_25_multimodal/02_whisper_subtitles.py
 import whisper
 model = whisper.load_model("small")          # tiny, base, small, medium, large / turbo
 result = model.transcribe("lecture_clip.mp3")   # auto-detects language
@@ -204,6 +213,34 @@ while True:
 
 Pipelines add latency (STT, LLM, TTS in sequence). **Speech-to-speech** models process audio directly, handle interruptions, and preserve tone and emotion, enabling real-time voice conversations. Several providers offer realtime voice APIs.
 
+## New in 2027: the Gemini Live API hands-on
+
+A **live** session is one open connection (a WebSocket) to a speech-native model. You send your turn, and the
+spoken answer streams back while the model is still generating, so the first sound arrives in about a second. The
+session remembers the conversation until you close it. Live models answer in **audio**. Ask for a transcript too, so
+you can print the words:
+
+```
+# 3_Python_Programs/session_25_multimodal/06_live_api_gemini.py  (the key part)
+CONFIG = {"response_modalities": ["AUDIO"], "output_audio_transcription": {}}
+async with client.aio.live.connect(model=LIVE_MODEL, config=CONFIG) as session:      # ONE open connection
+    await session.send_client_content(turns={"role": "user", "parts": [{"text": text}]}, turn_complete=True)
+    async for msg in session.receive():
+        if msg.data:                                        # raw 16-bit PCM audio at 24 kHz
+            audio.extend(msg.data)
+        if msg.server_content and msg.server_content.output_transcription:
+            print(msg.server_content.output_transcription.text, end="")
+        if msg.server_content and msg.server_content.turn_complete:
+            break
+```
+
+In testing, the first audio arrived after about 1 second, and a follow-up like "give me one example" worked
+because the session keeps the context. Each reply is saved as a WAV file. To talk instead of type, stream your
+microphone with `session.send_realtime_input(audio=...)`. OpenAI's equivalent is the Realtime API.
+
+For plain transcription, OpenAI's newer `gpt-4o-mini-transcribe` and `gpt-4o-transcribe` models sit next to
+`whisper-1` (set `OPENAI_TRANSCRIBE_MODEL` in `.env` for `03_transcribe_api_openai.py`).
+
 !! Note the system prompt for voice: "no lists, no markdown". Text that looks good on screen sounds terrible when read aloud. This connects back to Session 9's "explain why" principle.
 
 # Part 5 - Video (45:00 - 52:00)
@@ -215,7 +252,7 @@ Pipelines add latency (STT, LLM, TTS in sequence). **Speech-to-speech** models p
 - Use cases: summarizing lectures, finding moments in footage, safety monitoring, sports analysis.
 
 ```
-# frames.py - sample frames for a vision model
+# Simplified from 3_Python_Programs/session_25_multimodal/05_video_frames.py (sample frames for a vision model)
 import cv2
 cap = cv2.VideoCapture("lecture.mp4"); fps = cap.get(cv2.CAP_PROP_FPS); i = 0; saved = 0
 while True:

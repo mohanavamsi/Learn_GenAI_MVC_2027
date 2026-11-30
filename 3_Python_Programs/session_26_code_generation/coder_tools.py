@@ -17,7 +17,9 @@ def safe(path):
 
 
 def write_file(path, content):
-    safe(path).write_text(content, encoding="utf-8")
+    target = safe(path)
+    target.parent.mkdir(parents=True, exist_ok=True)     # allow nested paths like tests/test_app.py
+    target.write_text(content, encoding="utf-8")
     return f"Wrote {path}"
 
 

@@ -1,11 +1,11 @@
 # Optional heavy packages (Sessions 3-7, 20-25). A GPU (or Google Colab) is recommended.
 #   pip install -r requirements-gpu.txt
 torch
-transformers
+transformers>=4.56          # uses dtype= and warmup_steps as a ratio
 datasets
 accelerate
 peft
-trl
+trl>=0.20
 bitsandbytes ; platform_system == "Linux"
 diffusers
 openai-whisper

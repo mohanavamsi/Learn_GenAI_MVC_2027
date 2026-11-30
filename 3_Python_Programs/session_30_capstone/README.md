@@ -31,8 +31,9 @@ ui.py (web app)            eval_studybuddy.py (tests)
 | 1 | `python index_notes.py` | No | Split at headings but **not** inside code blocks; long sections split, nothing lost; contextual headers; hybrid search |
 | 2 | `python eval_studybuddy.py` | No | **Test retrieval before spending money**: recall@5 and MRR on 30 questions |
 | 3 | `python studybuddy_gemini.py` (or `_openai`) | Yes | The tool loop; errors go back to the model instead of crashing |
-| 4 | `streamlit run ui.py` | Yes | The finished web app with a provider switch |
+| 4 | `streamlit run ui.py` | Yes | The finished web app with a provider switch; each browser tab keeps its own chat and quiz |
 | 5 | `python eval_studybuddy.py --live gemini` | Yes | An LLM judge with a rubric grades real answers, including a manipulation attempt |
+| 6 | `docker build -f session_30_capstone/Dockerfile -t studybuddy .` (run in `3_Python_Programs/`) | At run time | Package StudyBuddy as a container to deploy it (Session 29); see the comments in the Dockerfile |
 
 ## Demo script (3 interactions)
 1. **"Explain attention like I'm 12"**: a simple answer with an analogy and a "(Session 6)" citation.

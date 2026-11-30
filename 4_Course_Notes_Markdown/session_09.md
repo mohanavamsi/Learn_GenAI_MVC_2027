@@ -164,12 +164,15 @@ client = openai_client()
 
 
 def ask(prompt, system=None):
+    """Send one prompt (with optional system instructions) and return the text."""
     r = client.responses.create(model=OPENAI_MODEL, input=prompt, instructions=system, max_output_tokens=700)
     return r.output_text
 
 
+# STEP 1: a vague prompt - the model has to guess everything
 BAD = "Write a product description for headphones."
 
+# STEP 2: the same request with a role, context, audience and requirements
 GOOD_SYSTEM = "You are an e-commerce copywriter for a premium Indian electronics store."
 GOOD = """Write a product description for the listing below.
 
@@ -189,6 +192,7 @@ Price: Rs 7,999
 - Total under 120 words
 </requirements>"""
 
+# STEP 3: compare the two answers
 print("=== BAD PROMPT ===\n", ask(BAD))
 print("\n=== GOOD PROMPT ===\n", ask(GOOD, GOOD_SYSTEM))
 ```

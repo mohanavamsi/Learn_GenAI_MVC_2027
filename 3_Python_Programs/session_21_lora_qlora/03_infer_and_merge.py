@@ -1,12 +1,17 @@
 """
 Session 21 - Part 5 - Use the LoRA adapter, then merge it into the base model.
+
+Memory: a 7B model in 16-bit needs about 15 GB, which is very tight on a 16 GB Colab T4.
+device_map="auto" moves layers that do not fit to the CPU (slower, but it works). If you trained
+the smaller "Qwen/Qwen2.5-1.5B-Instruct" in 02_qlora_train.py, set BASE to it here too.
+
 Run (GPU): python 03_infer_and_merge.py
 """
 import torch
 from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-BASE = "Qwen/Qwen2.5-7B-Instruct"
+BASE = "Qwen/Qwen2.5-7B-Instruct"        # must be the same base model you trained the adapter on
 tok = AutoTokenizer.from_pretrained(BASE)
 base = AutoModelForCausalLM.from_pretrained(BASE, dtype=torch.float16, device_map="auto")   # 16-bit copy
 model = PeftModel.from_pretrained(base, "outputs/ticket-lora")                                    # attach adapter

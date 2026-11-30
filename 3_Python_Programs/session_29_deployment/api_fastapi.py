@@ -77,7 +77,7 @@ def health():
 
 @app.post("/chat")
 def chat(req: ChatRequest, request: Request):
-    rate_limit(request.client.host)
+    rate_limit(request.client.host if request.client else "unknown")   # client can be missing behind some proxies
     request_id = str(uuid.uuid4())
 
     def events():

@@ -38,7 +38,7 @@ class LLMClient:
         log.info("model=%s latency=%.2fs in=%d out=%d status=%s", self.model, time.time() - t0,
                  r.usage.input_tokens, r.usage.output_tokens, r.status)
         if r.status == "incomplete":
-            log.warning("Response truncated (%s) - raise max_tokens", r.incomplete_details.reason)
+            log.warning("Response truncated (%s) - raise max_tokens", getattr(r.incomplete_details, "reason", "unknown"))
         return r.output_text
 
 

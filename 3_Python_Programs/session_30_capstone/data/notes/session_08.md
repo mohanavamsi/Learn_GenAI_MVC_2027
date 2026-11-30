@@ -176,7 +176,7 @@ for p in PROMPTS:
 ```
 # pip install ollama ; then in a terminal: ollama pull llama3.2
 import ollama
-r = ollama.chat(model="llama3.2", messages=[{"role": "user", "content": PROMPTS[2]}])
+r = ollama.chat(model="llama3.2", messages=[{"role": "user", "content": PROMPTS[1]}])   # the Telugu prompt
 print(r["message"]["content"])
 ```
 
@@ -184,9 +184,11 @@ print(r["message"]["content"])
 
 ```
 # Fill in from each provider's pricing page (USD per million tokens)
-PRICES = {"gpt-4.1-mini": (None, None), "gpt-4.1": (None, None), "gemini-2.5-flash": (None, None)}
+PRICES = {}   # e.g. {"gpt-4.1-mini": (input_price, output_price)}  <- fill in yourself
 
 def cost(model, input_tokens, output_tokens):
+    if model not in PRICES:                       # no price filled in yet -> no cost shown
+        return None
     pin, pout = PRICES[model]
     return (input_tokens * pin + output_tokens * pout) / 1e6
 ```

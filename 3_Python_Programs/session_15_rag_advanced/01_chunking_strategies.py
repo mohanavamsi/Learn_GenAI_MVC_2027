@@ -25,7 +25,9 @@ def fixed(text, size=120, overlap=20):
 def recursive(text, size=160, seps=("\n\n", ". ", " ")):
     if len(text) <= size:
         return [text]
-    sep = next((s for s in seps if s in text), " ")
+    if not any(s in text for s in seps):        # nothing left to split on (e.g. a long URL): cut by characters
+        return [text[i:i + size] for i in range(0, len(text), size)]
+    sep = next(s for s in seps if s in text)
     out, cur = [], ""
     for piece in text.split(sep):
         cand = (cur + sep + piece) if cur else piece

@@ -129,7 +129,7 @@ Use a strong model to **generate** training examples (inputs and/or outputs), th
 We fine-tune a ~0.5B instruct model to answer in the "MVC tutor" style: short explanation, an analogy, and one practice question.
 
 ```
-# make_data.py - build a small dataset (in practice: hundreds of examples, reviewed)
+# Simplified from 3_Python_Programs/session_20_fine_tuning_basics/data/train.jsonl (16 examples) and 01_make_dataset_*.py
 import json
 examples = [
     ("What is overfitting?",
@@ -149,7 +149,7 @@ with open("train.jsonl", "w") as f:
 ```
 
 ```
-# sft_train.py
+# Simplified from 3_Python_Programs/session_20_fine_tuning_basics/02_sft_train.py
 from datasets import load_dataset
 from trl import SFTTrainer, SFTConfig
 
@@ -163,7 +163,7 @@ config = SFTConfig(
     gradient_accumulation_steps=4,        # effective batch size 16
     learning_rate=2e-5,                   # small LR for full fine-tuning
     lr_scheduler_type="cosine",
-    warmup_ratio=0.05,
+    warmup_steps=0.05,                   # below 1 = a fraction of the steps (5% warm-up)
     logging_steps=10,
     eval_strategy="epoch",
     bf16=True,                            # use fp16=True on older GPUs like the T4
@@ -178,7 +178,7 @@ trainer.save_model("mvc-tutor-0.5b")
 ```
 
 ```
-# compare.py - base vs fine-tuned
+# Simplified from 3_Python_Programs/session_20_fine_tuning_basics/03_compare_base_vs_finetuned.py
 from transformers import pipeline
 q = [{"role": "user", "content": "What is gradient descent?"}]
 for name in ["Qwen/Qwen2.5-0.5B-Instruct", "mvc-tutor-0.5b"]:

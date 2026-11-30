@@ -18,11 +18,11 @@ DB = pathlib.Path(__file__).with_name("notes.json")
 
 
 def _load():
-    return json.loads(DB.read_text()) if DB.exists() else []
+    return json.loads(DB.read_text(encoding="utf-8")) if DB.exists() else []
 
 
 def _save(notes):
-    DB.write_text(json.dumps(notes, indent=2))
+    DB.write_text(json.dumps(notes, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 @mcp.tool()

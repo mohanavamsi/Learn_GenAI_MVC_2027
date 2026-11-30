@@ -17,7 +17,7 @@ In Session 1 we saw *what* Generative AI can do. Today we place it on the map: h
 ## Prerequisites
 
 - Session 1
-- Python basics; `pip install numpy matplotlib`
+- Python basics; `pip install numpy matplotlib scikit-learn`
 
 ## 60-Minute Session Plan
 
@@ -177,7 +177,7 @@ new_weight = old_weight - learning_rate * gradient
 We'll teach a model to predict house prices from size, using only NumPy.
 
 ```
-# gd_from_scratch.py
+# 3_Python_Programs/session_02_ai_ml_dl_math/03_gradient_descent.py
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -288,7 +288,7 @@ Libraries hide the loop, but knowing what's inside lets you debug real models la
 
 ## Homework
 
-1. Run `gd_from_scratch.py` and experiment with three learning rates. Screenshot the loss curves.
+1. Run `03_gradient_descent.py` and experiment with three learning rates. Screenshot the loss curves.
 2. Add a second feature (e.g. number of bedrooms) and extend the gradient code.
 3. Write three examples from your own life for each type of learning.
 

@@ -121,7 +121,7 @@ We'll use the provider's **server-side web search tool** plus our own note-takin
 ```
 # 3_Python_Programs/session_18_ai_agents/01_research_agent_openai.py
 # Gemini version: 01_research_agent_gemini.py
-import json, pathlib
+import json, pathlib, re
 from common.config import openai_client, OPENAI_MODEL
 
 client = openai_client()
@@ -135,7 +135,10 @@ def save_note(topic, content, source_url=""):
 
 
 def write_report(title, markdown):
-    path = OUT / (title.lower().replace(" ", "_")[:40] + ".md")
+    # keep only letters and digits in the file name: the model's title may contain ":" or "/",
+    # which are not allowed in Windows file names
+    safe_name = re.sub(r"[^a-z0-9]+", "_", title.lower())[:40].strip("_") or "report"
+    path = OUT / (safe_name + ".md")
     path.write_text(markdown, encoding="utf-8")
     return f"Report written to {path}"
 
@@ -172,7 +175,11 @@ def run_agent(goal, max_steps=20):
         for c in calls:
             args = json.loads(c.arguments)
             print(f"[step {step}] {c.name}({str(args)[:80]})")
-            items.append({"type": "function_call_output", "call_id": c.call_id, "output": IMPL[c.name](**args)})
+            try:
+                output = IMPL[c.name](**args)
+            except Exception as e:                                      # return errors so the model can recover
+                output = f"Error: {type(e).__name__}: {e}"
+            items.append({"type": "function_call_output", "call_id": c.call_id, "output": output})
     return "Step limit reached."
 
 

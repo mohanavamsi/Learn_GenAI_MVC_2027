@@ -57,7 +57,7 @@ The course lives in the GitHub repository **Learn_GenAI_MVC_2027** (the link is 
 1. On the repository page, click the green **Code** button, then **Download ZIP**.
    *(If you know Git, you can run `git clone <repository link>` instead.)*
 2. **Unzip** it somewhere easy, such as `Documents\Learn_GenAI_MVC_2027`.
-   Inside you'll find `1_Handouts_PDF`, `2_Slides_PowerPoint`, `3_Python_Programs` and `4_Course_Notes_Markdown`.
+   Inside you'll find `1_Handouts_PDF`, `2_Slides_PDF`, `3_Python_Programs` and `4_Course_Notes_Markdown`.
    GitHub may name the unzipped folder `Learn_GenAI_MVC_2027-main`. That's fine.
 3. In VS Code, choose **File > Open Folder...** and select the **`3_Python_Programs`** folder inside it.
 4. Open a terminal inside VS Code with **Terminal > New Terminal**. A panel opens at the bottom.

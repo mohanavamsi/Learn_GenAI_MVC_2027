@@ -128,6 +128,40 @@ Reasoning models are trained with **reinforcement learning from verifiable rewar
 
 **GRPO** (Group Relative Policy Optimization), popularized by DeepSeek, samples a group of answers per problem and rewards each relative to the group average, removing the need for a separate value model.
 
+## New in 2027: GRPO hands-on with verifiable rewards
+
+The whole idea fits in a short program. For simple arithmetic problems, two **reward functions** score every
+answer, and no human or reward model is needed:
+
+```
+# 3_Python_Programs/session_22_rlhf_dpo/04_grpo_train.py  (the key part)
+def format_reward(completions, **kwargs):
+    """1.0 if the answer is exactly one <answer>number</answer>."""
+    return [1.0 if len(re.findall(r"<answer>\s*-?\d+\s*</answer>", c)) == 1 else 0.0 for c in completions]
+
+def correctness_reward(completions, answer, **kwargs):          # dataset columns arrive as keyword arguments
+    """2.0 if the number inside <answer> is right."""
+    return [2.0 if (m := re.search(r"<answer>\s*(-?\d+)\s*</answer>", c)) and m.group(1) == a else 0.0
+            for c, a in zip(completions, answer)]
+
+config = GRPOConfig(output_dir="outputs/mvc-grpo", num_generations=4,   # 4 answers per prompt = the "group"
+                    per_device_train_batch_size=4, max_completion_length=96, learning_rate=1e-5)
+trainer = GRPOTrainer(model="Qwen/Qwen2.5-0.5B-Instruct", reward_funcs=[format_reward, correctness_reward],
+                      args=config, train_dataset=dataset, peft_config=LoraConfig(r=16, target_modules="all-linear"))
+trainer.train()
+```
+
+Read the logs like this:
+- `reward` and `rewards/correctness_reward/mean` should rise: the model gets more answers right.
+- `frac_reward_zero_std` is the share of groups where all 4 answers scored the same. They teach nothing,
+  because GRPO learns from the **differences** inside a group. That's why tasks must be "not too easy, not too hard".
+- `completions/mean_length` often grows: the model learns that thinking a bit longer pays off.
+
+Run it with `python 04_grpo_train.py` on a Colab T4, or `--steps 2` on any computer to see one training step in
+about a minute.
+
+!! Point out reward hacking again: if correctness_reward only checked "a number appears", the model would learn to print many numbers. Verifiable rewards must check exactly what you want.
+
 # Part 6 - Hands-on: DPO with TRL (38:00 - 50:00)
 
 ## Preference data format
@@ -141,7 +175,7 @@ Reasoning models are trained with **reinforcement learning from verifiable rewar
 ## Train with DPO + LoRA
 
 ```
-# dpo_train.py
+# Simplified from 3_Python_Programs/session_22_rlhf_dpo/02_dpo_train.py
 from datasets import load_dataset
 from peft import LoraConfig
 from trl import DPOTrainer, DPOConfig

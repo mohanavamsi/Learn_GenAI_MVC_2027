@@ -136,7 +136,7 @@ Generating "l'IA":    attention weights over source ->  I: 0.05   love: 0.10   A
 We'll train an LSTM to predict the next character, then sample from it to generate new text. This is a real generative language model, just small.
 
 ```
-# char_lstm.py
+# 3_Python_Programs/session_05_sequence_models/01_char_lstm.py
 import torch, torch.nn as nn
 torch.manual_seed(0)
 

@@ -137,7 +137,7 @@ Diffusion Transformers (DiT) and **flow matching** (used in Stable Diffusion 3 a
 ## Demo 1: Text-to-image
 
 ```
-# txt2img.py
+# Simplified from 3_Python_Programs/session_24_image_generation/01_text_to_image.py
 import torch
 from diffusers import AutoPipelineForText2Image
 
@@ -152,7 +152,7 @@ img.save("tea_stall.png")
 ## Demo 2: Control steps, guidance, seed, negative prompt
 
 ```
-# sd_controls.py
+# Simplified from 3_Python_Programs/session_24_image_generation/02_steps_guidance_grid.py
 import torch
 from diffusers import StableDiffusionXLPipeline
 

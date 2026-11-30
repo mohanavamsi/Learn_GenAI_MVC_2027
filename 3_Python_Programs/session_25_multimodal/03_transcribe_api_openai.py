@@ -12,6 +12,7 @@ import sys, pathlib; sys.path.append(str(next(p for p in pathlib.Path(__file__).
 import os
 from common.config import openai_client
 
+# whisper-1 = the classic model; gpt-4o-mini-transcribe / gpt-4o-transcribe = newer, often more accurate
 TRANSCRIBE_MODEL = os.getenv("OPENAI_TRANSCRIBE_MODEL", "whisper-1")
 
 # STEP 1: which file? (given on the command line)

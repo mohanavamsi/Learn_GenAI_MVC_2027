@@ -210,10 +210,12 @@ client = openai_client()
 
 
 def step(prompt, model=OPENAI_SMART_MODEL):
+    """One link of the chain: one prompt in, one text out."""
     return client.responses.create(model=model, input=prompt, max_output_tokens=800).output_text
 
 
 article = data_path(__file__, "article.txt").read_text(encoding="utf-8")
+# STEP 1 -> STEP 2 -> STEP 3: each step receives the previous output inside tags
 facts = step(f"<article>{article}</article>\nList the 5 most important factual claims.")
 checks = step(f"<claims>{facts}</claims>\nFor each claim, note what evidence would verify it.")
 post = step(f"<claims>{facts}</claims>\nWrite a neutral summary under 280 characters.", model=OPENAI_MODEL)

@@ -138,37 +138,42 @@ A network with at least one hidden layer and enough neurons can approximate almo
 ## Demo 1: Solve XOR with a NumPy network
 
 ```
-# xor_numpy.py
+# 3_Python_Programs/session_03_neural_networks/02_xor_numpy.py
 import numpy as np
-rng = np.random.default_rng(0)
 
-X = np.array([[0,0],[0,1],[1,0],[1,1]], dtype=float)
-y = np.array([[0],[1],[1],[0]], dtype=float)
+HIDDEN = 4
+rng = np.random.default_rng(1)    # with seed 0 this tiny net gets stuck in a local minimum - try it!
 
-W1 = rng.normal(0, 1, (2, 4)); b1 = np.zeros((1, 4))
-W2 = rng.normal(0, 1, (4, 1)); b2 = np.zeros((1, 1))
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)
+y = np.array([[0], [1], [1], [0]], dtype=float)
+
+# STEP 1: random initial weights
+W1 = rng.normal(0, 1, (2, HIDDEN)); b1 = np.zeros((1, HIDDEN))
+W2 = rng.normal(0, 1, (HIDDEN, 1)); b2 = np.zeros((1, 1))
 sigmoid = lambda z: 1 / (1 + np.exp(-z))
 lr = 1.0
 
 for epoch in range(5000):
-    # forward
-    h = np.tanh(X @ W1 + b1)
-    out = sigmoid(h @ W2 + b2)
+    # STEP 2: forward pass
+    h = np.tanh(X @ W1 + b1)                 # hidden layer
+    out = sigmoid(h @ W2 + b2)               # output layer
     loss = ((out - y) ** 2).mean()
 
-    # backward (chain rule by hand)
+    # STEP 3: backward pass (chain rule, layer by layer, from output to input)
     d_out = 2 * (out - y) / len(X) * out * (1 - out)
-    dW2 = h.T @ d_out;            db2 = d_out.sum(0, keepdims=True)
-    d_h = d_out @ W2.T * (1 - h ** 2)
-    dW1 = X.T @ d_h;              db1 = d_h.sum(0, keepdims=True)
+    dW2 = h.T @ d_out
+    db2 = d_out.sum(0, keepdims=True)
+    d_h = d_out @ W2.T * (1 - h ** 2)        # derivative of tanh = 1 - tanh^2
+    dW1 = X.T @ d_h
+    db1 = d_h.sum(0, keepdims=True)
 
-    # update
+    # STEP 4: gradient descent update
     W1 -= lr * dW1; b1 -= lr * db1
     W2 -= lr * dW2; b2 -= lr * db2
     if epoch % 1000 == 0:
-        print(f"epoch {epoch}  loss {loss:.4f}")
+        print(f"epoch {epoch:4d}  loss {loss:.4f}")
 
-print("Predictions:", out.round(3).ravel())   # close to [0, 1, 1, 0]
+print("Predictions:", out.round(3).ravel(), " (target [0, 1, 1, 0])")
 ```
 
 Explain on camera: four hidden neurons let the network bend the decision boundary, something a single line could never do.
@@ -178,7 +183,7 @@ Explain on camera: four hidden neurons let the network bend the decision boundar
 PyTorch computes gradients automatically (**autograd**), so we only write the forward pass.
 
 ```
-# moons_torch.py
+# Simplified from 3_Python_Programs/session_03_neural_networks/03_moons_pytorch.py
 import torch, torch.nn as nn
 from sklearn.datasets import make_moons
 from sklearn.model_selection import train_test_split

@@ -164,10 +164,13 @@ from common.config import OPENAI_MODEL, openai_client
 
 openai_client()
 DOCS = pathlib.Path(__file__).resolve().parents[1] / "session_14_rag_basics" / "data" / "docs"
+# STEP 1: choose the LLM and the (free, local) embedding model
 Settings.llm = OpenAI(model=OPENAI_MODEL, temperature=0)
 Settings.embed_model = HuggingFaceEmbedding(model_name="sentence-transformers/all-MiniLM-L6-v2")
 
+# STEP 2: load + chunk + embed + index the PDFs in one line
 index = VectorStoreIndex.from_documents(SimpleDirectoryReader(str(DOCS)).load_data())
+# STEP 3: retrieve the top 4 chunks and answer
 resp = index.as_query_engine(similarity_top_k=4).query("How many leave days do employees get?")
 print(resp)
 for s in resp.source_nodes:

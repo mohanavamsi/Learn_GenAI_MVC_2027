@@ -133,7 +133,7 @@ ollama ps                     # running models and memory use
 ## Demo 2: Ollama from Python and REST
 
 ```
-# ollama_demo.py
+# Simplified from 3_Python_Programs/session_23_local_models/01_ollama_basics.py
 import ollama
 
 r = ollama.chat(model="llama3.2", messages=[
@@ -169,7 +169,7 @@ You can also import your own fine-tuned GGUF from Session 21 with `FROM ./my-mod
 ## Demo 4: Fully offline RAG
 
 ```
-# offline_rag.py - local embeddings + local LLM, no internet needed after setup
+# Simplified from 3_Python_Programs/session_23_local_models/03_offline_rag.py (local embeddings + local LLM, no internet needed after setup)
 import ollama, chromadb
 
 # one-time: ollama pull nomic-embed-text ; ollama pull qwen2.5:7b

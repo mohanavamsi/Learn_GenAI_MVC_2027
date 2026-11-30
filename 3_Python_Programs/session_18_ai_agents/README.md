@@ -6,7 +6,7 @@
 |---|---|---|
 | 1 | `01_research_agent_openai.py` | The agent loop with OpenAI's built-in `web_search` plus our note and report tools |
 | 1 | `01_research_agent_gemini.py` | Google Search grounding wrapped as our own `web_search` tool |
-| 2 | `02_workflow_patterns_gemini.py` | Routing, parallelization, evaluator-optimizer. Start simple! |
+| 2 | `02_workflow_patterns_*.py` | Routing, parallelization, evaluator-optimizer. Start simple! |
 
 Reports are saved to `outputs/`. Notice the guardrails: the step limit, "never invent URLs", and the token cost of agents.
 

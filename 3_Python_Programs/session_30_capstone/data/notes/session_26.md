@@ -133,7 +133,9 @@ def safe(path):
 
 
 def write_file(path, content):
-    safe(path).write_text(content, encoding="utf-8")
+    target = safe(path)
+    target.parent.mkdir(parents=True, exist_ok=True)     # allow nested paths like tests/test_app.py
+    target.write_text(content, encoding="utf-8")
     return f"Wrote {path}"
 
 
@@ -142,12 +144,24 @@ def read_file(path):
 
 
 def run_tests():
-    r = subprocess.run([sys.executable, "-m", "pytest", "-q", "--tb=short"], cwd=WORK,
-                       capture_output=True, text=True, timeout=60)
+    try:
+        r = subprocess.run([sys.executable, "-m", "pytest", "-q", "--tb=short"], cwd=WORK,
+                           capture_output=True, text=True, timeout=60)
+    except subprocess.TimeoutExpired:
+        return "Tests timed out after 60 seconds (is there an infinite loop?)."
     return (r.stdout + r.stderr)[-3000:]          # last 3000 chars are enough for the model
 
 
 IMPL = {"write_file": write_file, "read_file": read_file, "run_tests": run_tests}
+
+
+def run_tool(name, args):
+    """Run one tool. Errors (a blocked path, a missing file...) go back to the model as text,
+    so the agent can correct itself instead of the whole program crashing (Session 17)."""
+    try:
+        return IMPL[name](**args)
+    except Exception as e:
+        return f"Error: {e}"
 SCHEMAS = [
     {"name": "write_file", "description": "Create or overwrite a file in the workspace.",
      "parameters": {"type": "object", "properties": {"path": {"type": "string"}, "content": {"type": "string"}},
@@ -167,20 +181,23 @@ TASK = ("Create `intervals.py` with `merge_intervals(list[tuple[int,int]]) -> li
 # Gemini version: 01_mini_coder_gemini.py
 import json
 from common.config import openai_client, OPENAI_MODEL
-from coder_tools import IMPL, SCHEMAS, SYSTEM, TASK
+from coder_tools import SCHEMAS, SYSTEM, TASK, run_tool
 
 client = openai_client()
 TOOLS = [{"type": "function", **s} for s in SCHEMAS]
 items = [{"role": "user", "content": TASK}]
-for step in range(15):
+for step in range(15):                                     # guardrail: at most 15 steps
+    # STEP 1: ask the model what to do next
     r = client.responses.create(model=OPENAI_MODEL, instructions=SYSTEM, input=items, tools=TOOLS)
     calls = [o for o in r.output if o.type == "function_call"]
-    if not calls:
+    if not calls:                                          # no tool requested -> the agent is finished
         print("\nDONE:", r.output_text); break
     items += r.output
+
+    # STEP 2: run each requested tool and send the result back
     for c in calls:
         args = json.loads(c.arguments)
-        out = IMPL[c.name](**args)
+        out = run_tool(c.name, args)
         print(f"[{step}] {c.name} {args.get('path', '')}" + (f"\n{out[-300:]}" if c.name == "run_tests" else ""))
         items.append({"type": "function_call_output", "call_id": c.call_id, "output": out})
 ```

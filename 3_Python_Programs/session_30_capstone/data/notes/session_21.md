@@ -115,7 +115,7 @@ QLoRA is close to 16-bit LoRA quality in most reported results, at a fraction of
 Task: teach a model to turn messy customer messages into a structured JSON support ticket.
 
 ```
-# qlora_train.py
+# Simplified from 3_Python_Programs/session_21_lora_qlora/02_qlora_train.py
 import torch
 from datasets import load_dataset
 from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
@@ -151,7 +151,7 @@ args = SFTConfig(
     gradient_accumulation_steps=8,
     learning_rate=2e-4,
     lr_scheduler_type="cosine",
-    warmup_ratio=0.03,
+    warmup_steps=0.03,                   # below 1 = a fraction of the steps (3% warm-up)
     logging_steps=10,
     eval_strategy="steps", eval_steps=50,
     fp16=True,
@@ -170,7 +170,7 @@ trainer.save_model("ticket-lora")              # saves only the adapter (tens of
 ## Inference with the adapter
 
 ```
-# infer.py
+# Simplified from 3_Python_Programs/session_21_lora_qlora/03_infer_and_merge.py
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
 from peft import PeftModel

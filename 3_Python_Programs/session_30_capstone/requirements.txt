@@ -1,0 +1,9 @@
+# Only what StudyBuddy needs (used by the Dockerfile; a smaller install than the full course)
+openai>=1.60
+google-genai>=1.0
+python-dotenv
+pydantic>=2
+chromadb
+sentence-transformers
+rank_bm25
+streamlit

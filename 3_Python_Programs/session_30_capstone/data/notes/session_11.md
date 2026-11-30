@@ -163,12 +163,16 @@ print("\nPDF:\n", r.output_text, f"\n(input tokens: {r.usage.input_tokens} - fil
 
 ## Sending PDFs
 
+The OpenAI version above sends the PDF as an `input_file` part. With Gemini, a PDF is just another
+`Part` (bytes + MIME type), exactly like the image:
+
 ```
-pdf = base64.standard_b64encode(pathlib.Path("report.pdf").read_bytes()).decode()
-content = [
-    {"type": "document", "source": {"type": "base64", "media_type": "application/pdf", "data": pdf}},
-    {"type": "text", "text": "Summarize the key financial figures."},
-]
+# 3_Python_Programs/session_11_llm_apis/03_multimodal_gemini.py
+from google.genai import types
+pdf = types.Part.from_bytes(data=data_path(__file__, "report.pdf").read_bytes(), mime_type="application/pdf")
+r = client.models.generate_content(model=GEMINI_MODEL, config=gemini_config(),
+                                   contents=[pdf, "Summarize the key financial figures and the 2027 plans."])
+print(r.text)
 ```
 
 Images and PDF pages consume tokens too; large documents can be expensive.
@@ -233,7 +237,7 @@ class LLMClient:
         log.info("model=%s latency=%.2fs in=%d out=%d status=%s", self.model, time.time() - t0,
                  r.usage.input_tokens, r.usage.output_tokens, r.status)
         if r.status == "incomplete":
-            log.warning("Response truncated (%s) - raise max_tokens", r.incomplete_details.reason)
+            log.warning("Response truncated (%s) - raise max_tokens", getattr(r.incomplete_details, "reason", "unknown"))
         return r.output_text
 
 

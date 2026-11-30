@@ -3,14 +3,14 @@ Session 27 - Part 5 - An eval harness comparing two prompt versions (Gemini).
 
 For each test: run the app -> code graders -> LLM judge (rubric, reasoning first) -> metrics table.
 Code graders are cheap and exact (valid JSON? right label? short enough?); the judge checks quality.
-Use this before every prompt/model change, and fail CI if metrics drop (Session 29).
+Use this before every prompt/model change (--min-judge turns it into a CI gate), and fail CI if metrics drop (Session 29).
 
 Run:      python 01_eval_harness_gemini.py      (2 requests per test x 6 tests x 2 versions = 24)
 Expected: one line of scores for v1 and one for v2 - v2 should win on most metrics.
 """
 # Setup line (same in every program): lets Python find the shared "common" folder. You can skip reading it.
 import sys, pathlib; sys.path.append(str(next(p for p in pathlib.Path(__file__).resolve().parents if (p / "common").is_dir())))
-import statistics, time
+import argparse, statistics, time
 from common.config import gemini_client, gemini_config, GEMINI_MODEL
 from eval_data import TESTS, PROMPTS, JSON_RULE, RUBRIC, grade_code
 
@@ -44,5 +44,25 @@ def evaluate(version):
     return s
 
 
+# STEP 4: the quality gate for CI (Session 29). With no flags, this just prints the scores.
+#   python 01_eval_harness_gemini.py --min-judge 0.8 --min-label 0.8
+# exits with code 1 when the LATEST prompt version scores below a threshold, so the CI build fails.
+parser = argparse.ArgumentParser()
+parser.add_argument("--min-judge", type=float, help="minimum LLM-judge pass rate for the latest prompt (0-1)")
+parser.add_argument("--min-label", type=float, help="minimum label accuracy for the latest prompt (0-1)")
+gate = parser.parse_args()
+
+results = {}
 for v in PROMPTS:
-    print(v, evaluate(v))
+    results[v] = evaluate(v)
+    print(v, results[v])
+
+latest = list(PROMPTS)[-1]
+failed = [f"{name} {results[latest][key]:.2f} < {minimum}"
+          for name, key, minimum in (("judge", "judge", gate.min_judge), ("label accuracy", "correct_label", gate.min_label))
+          if minimum is not None and results[latest][key] < minimum]
+if failed:
+    print(f"\nQUALITY GATE FAILED for {latest}: " + "; ".join(failed))
+    sys.exit(1)                                     # a non-zero exit code makes CI mark the build as failed
+if gate.min_judge is not None or gate.min_label is not None:
+    print(f"\nQuality gate passed for {latest}.")

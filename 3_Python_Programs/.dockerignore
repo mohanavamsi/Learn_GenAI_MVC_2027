@@ -1,0 +1,10 @@
+# Docker reads this file from the build folder (3_Python_Programs/). Keeps keys and generated files out of images.
+.env
+.venv
+__pycache__
+.git
+**/chroma_db
+**/rag_db
+**/offline_db
+**/studybuddy_db
+**/outputs

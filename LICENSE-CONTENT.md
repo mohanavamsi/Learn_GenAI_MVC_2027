@@ -2,8 +2,9 @@
 
 Copyright (c) 2026 Mohana Vamsi Chidipilli (MVC)
 
-The course content in this repository — the session notes (`4_Course_Notes_Markdown/`), the PDF handouts (`1_Handouts_PDF/`)
-and the slide decks (`2_Slides_PowerPoint/`) — is licensed under the
+The course content in this repository — the PDF handouts (`1_Handouts_PDF/`), the slides (`2_Slides_PDF/`),
+the session notes (`4_Course_Notes_Markdown/`), the cheat sheets (`5_Cheat_Sheets/`), the glossary and the FAQ —
+is licensed under the
 **Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0)**.
 
 Full legal text: https://creativecommons.org/licenses/by-nc/4.0/legalcode

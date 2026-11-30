@@ -168,7 +168,8 @@ def stream_tokens(messages):
                                                                     config=gemini_config(system_instruction=system)):
             usage = chunk.usage_metadata or usage
             yield chunk.text or "", None
-        yield "", {"input_tokens": usage.prompt_token_count, "output_tokens": usage.candidates_token_count} if usage else {}
+        final_usage = {"input_tokens": usage.prompt_token_count, "output_tokens": usage.candidates_token_count} if usage else {}
+        yield "", final_usage
 
 
 @app.get("/health")
@@ -178,7 +179,7 @@ def health():
 
 @app.post("/chat")
 def chat(req: ChatRequest, request: Request):
-    rate_limit(request.client.host)
+    rate_limit(request.client.host if request.client else "unknown")   # client can be missing behind some proxies
     request_id = str(uuid.uuid4())
 
     def events():
@@ -219,14 +220,18 @@ FastAPI also auto-generates interactive docs at `http://localhost:8000/docs`.
 # Part 5 - Docker & Deployment (35:00 - 43:00)
 
 ```
-# Dockerfile
+# 3_Python_Programs/session_29_deployment/Dockerfile
+# Session 29 - Package the API. Build from the 3_Python_Programs/ folder so common/ is included:
+#   docker build -f session_29_deployment/Dockerfile -t mvc-genai-api .
+#   docker run -p 8000:8000 -e GEMINI_API_KEY=$GEMINI_API_KEY mvc-genai-api
 FROM python:3.12-slim
 WORKDIR /app
-COPY requirements.txt .
+COPY session_29_deployment/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY . .
+COPY common/ common/
+COPY session_29_deployment/api_fastapi.py .
 ENV PORT=8000
-CMD ["sh", "-c", "uvicorn api:app --host 0.0.0.0 --port ${PORT}"]
+CMD ["sh", "-c", "uvicorn api_fastapi:app --host 0.0.0.0 --port ${PORT}"]
 ```
 
 ```
@@ -244,7 +249,7 @@ docker build -f session_29_deployment/Dockerfile -t mvc-genai-api .     # run fr
 docker run -p 8000:8000 -e GEMINI_API_KEY=$GEMINI_API_KEY -e PROVIDER=gemini mvc-genai-api
 ```
 
-Add a `.dockerignore` with `.env`, `.venv`, `__pycache__`, `.git` so secrets and junk never enter the image.
+A `.dockerignore` in the build folder (`3_Python_Programs/.dockerignore`) lists `.env`, `.venv`, `__pycache__`, `.git` and the generated databases, so secrets and junk never enter the image. Docker only reads it from the folder you build in.
 
 ## Deployment options
 
@@ -280,6 +285,41 @@ Use the platform's secret store (environment variables in the dashboard, cloud s
 - Pin model versions; upgrade only after running evals.
 - Roll out changes gradually (feature flags, A/B tests); keep rollback easy.
 
+## Observability: tracing every request (New in 2027)
+
+Logs tell you THAT something happened; a **trace** shows the whole journey of ONE request as a tree of timed
+steps called **spans**: retrieve -> call the model -> check the answer. When a user says "the bot was slow" or
+"the answer was wrong", the trace shows which step was slow and exactly what the model saw.
+
+**OpenTelemetry** is the open standard for traces. Its **GenAI semantic conventions** give LLM calls standard
+attribute names (`gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`), so Langfuse,
+Arize Phoenix, Grafana and Datadog all understand the same data.
+
+```
+# 3_Python_Programs/session_29_deployment/03_tracing_otel.py  (the key part)
+with tracer.start_as_current_span("handle_question"):                 # root span = the whole request
+    context = retrieve(question)                                       # its own span inside
+    with tracer.start_as_current_span(f"chat {model}") as span:        # naming rule: "{operation} {model}"
+        span.set_attribute("gen_ai.request.model", model)
+        r = client.models.generate_content(model=model, contents=prompt)
+        span.set_attribute("gen_ai.usage.input_tokens", r.usage_metadata.prompt_token_count)
+        span.set_attribute("gen_ai.usage.output_tokens", r.usage_metadata.candidates_token_count)
+```
+
+The program prints the trace as a tree in the terminal, no account needed:
+
+```
+- handle_question               10950.5 ms
+   - retrieve                          0.0 ms   app.retrieved_chunks=3
+   - chat gemini-3.1-flash-lite    10940.2 ms   gen_ai.usage.input_tokens=80, gen_ai.usage.output_tokens=16
+   - check_answer                      0.1 ms
+```
+
+One glance shows the model call took almost all the time. To see traces in a dashboard, swap the printer for an
+OTLP exporter (shown at the end of the program); Langfuse and Arize Phoenix (which runs locally) both accept it.
+
+!! Run it live and point at the slowest span. Ask viewers: "Which step would you optimise first?"
+
 ## Evals in CI/CD
 
 ```
@@ -294,13 +334,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install -r 3_Python_Programs/requirements.txt
-      - run: python 3_Python_Programs/session_27_evaluation/01_eval_harness_gemini.py
+      # the eval only needs the basic packages (installs in seconds instead of minutes)
+      - run: pip install -r 3_Python_Programs/requirements-basic.txt
+      # --min-judge / --min-label: the build FAILS if the latest prompt version scores below these
+      - run: python 3_Python_Programs/session_27_evaluation/01_eval_harness_gemini.py --min-judge 0.8 --min-label 0.8
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
 ```
 
-The build fails if quality drops below thresholds (Session 27).
+The build fails if quality drops below the thresholds: with `--min-judge 0.8 --min-label 0.8` the eval harness (Session 27) exits with code 1 when the latest prompt version scores lower, and GitHub marks the pull request red.
 
 ## Scaling and resilience checklist
 

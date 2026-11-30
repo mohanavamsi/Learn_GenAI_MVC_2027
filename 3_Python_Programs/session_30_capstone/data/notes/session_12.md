@@ -182,7 +182,7 @@ ask("What is the warranty period?")
 ask("How long does charging take?")
 ```
 
-Show on camera how `cache_read_input_tokens` jumps on the second call and latency drops.
+Show on camera how `cached_tokens` (OpenAI) jumps on the second call and latency drops. The Gemini version prints `cached_content_token_count` instead.
 
 ## Demo 3: Summarizing memory
 
