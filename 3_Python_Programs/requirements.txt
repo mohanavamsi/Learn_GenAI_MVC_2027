@@ -21,7 +21,9 @@ uvicorn[standard]
 mcp[cli]>=1.2,<2
 ollama
 pytest
-opentelemetry-sdk          # Session 29 tracing demo
+opentelemetry-sdk          # Session 29 tracing
+pdfplumber                 # Session 15 tables in PDFs
+langgraph                  # Session 16 agent graph
 langchain
 langchain-openai
 langchain-google-genai

@@ -1,5 +1,5 @@
 """
-Session 19 - New in 2027 - Talk to another agent with A2A (Agent-to-Agent protocol).
+Session 19 - Part 6 - Talk to another agent with A2A (Agent-to-Agent protocol).
 
 This program plays the "client agent". It:
   1. starts the Quiz Writer agent (a2a_agent_server.py) as a separate web server

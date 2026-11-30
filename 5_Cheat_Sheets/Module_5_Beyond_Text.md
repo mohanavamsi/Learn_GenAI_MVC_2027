@@ -7,6 +7,7 @@
 | GAN | a generator vs a critic, trained against each other |
 | VAE | compress to a small latent space, then decode new samples |
 | **Diffusion** | learn to remove noise step by step; today's standard |
+| DiT + flow matching | a Transformer denoiser and a straight noise-to-image path: fewer steps (SD3, FLUX) |
 
 | Setting | Effect |
 |---|---|
@@ -30,7 +31,7 @@ No GPU? Use the APIs: `04_image_api_openai.py` / `04_image_api_gemini.py` (usual
 
 **Voice assistant pipeline:** speech-to-text, then the LLM, then text-to-speech. Spoken replies: short, with no
 lists or markdown.
-**Live API (New in 2027):** one speech-native model on an open WebSocket; audio streams back in about 1 second.
+**Live API:** one speech-native model on an open WebSocket; audio streams back in about 1 second.
 ```
 async with client.aio.live.connect(model=LIVE_MODEL, config={"response_modalities": ["AUDIO"],
                                                               "output_audio_transcription": {}}) as session:

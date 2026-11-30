@@ -27,8 +27,8 @@ Humans understand the world through sight, sound and language together. **Multim
 | 00:00 - 05:00 | Hook | AI reads a handwritten note and a chart |
 | 05:00 - 15:00 | How multimodal models work | Encoders, projection, unified tokens |
 | 15:00 - 30:00 | Vision hands-on | Describe, extract, compare, read charts and PDFs |
-| 30:00 - 45:00 | Audio | Whisper STT, TTS, voice assistant pipeline |
-| 45:00 - 52:00 | Video | Understanding and generation |
+| 30:00 - 47:00 | Audio | Whisper STT, TTS, voice assistant pipeline, real-time Live API |
+| 47:00 - 52:00 | Video | Understanding and generation |
 | 52:00 - 55:00 | Limitations & tips | Common failure modes |
 | 55:00 - 60:00 | Recap & quiz | Quiz, homework, Session 26 preview |
 
@@ -143,7 +143,7 @@ r = client.responses.create(model=OPENAI_MODEL, input=[{"role": "user", "content
 - Ask it to say when something is unreadable, to reduce guessed values.
 - Use reasonable resolution: tiny text needs a higher-resolution image or a crop. Images cost tokens (roughly proportional to pixel area).
 
-# Part 4 - Audio (30:00 - 45:00)
+# Part 4 - Audio (30:00 - 47:00)
 
 ## Speech-to-text (STT / ASR)
 
@@ -213,7 +213,7 @@ while True:
 
 Pipelines add latency (STT, LLM, TTS in sequence). **Speech-to-speech** models process audio directly, handle interruptions, and preserve tone and emotion, enabling real-time voice conversations. Several providers offer realtime voice APIs.
 
-## New in 2027: the Gemini Live API hands-on
+## Real-time voice: the Gemini Live API (hands-on)
 
 A **live** session is one open connection (a WebSocket) to a speech-native model. You send your turn, and the
 spoken answer streams back while the model is still generating, so the first sound arrives in about a second. The
@@ -243,7 +243,7 @@ For plain transcription, OpenAI's newer `gpt-4o-mini-transcribe` and `gpt-4o-tra
 
 !! Note the system prompt for voice: "no lists, no markdown". Text that looks good on screen sounds terrible when read aloud. This connects back to Session 9's "explain why" principle.
 
-# Part 5 - Video (45:00 - 52:00)
+# Part 5 - Video (47:00 - 52:00)
 
 ## Video understanding
 

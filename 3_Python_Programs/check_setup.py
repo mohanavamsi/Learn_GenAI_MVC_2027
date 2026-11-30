@@ -167,8 +167,8 @@ elif "--models" in sys.argv:
             print("  Gemini text models:", ", ".join(sorted(chat)))
             print("  Gemini embedding models:", ", ".join(sorted(embed)))
             print(f"  Your .env uses GEMINI_MODEL={GEMINI_MODEL}, GEMINI_EMBED_MODEL={GEMINI_EMBED_MODEL}")
-            print("  Tip: each model has its own free daily limit. Models tested with the course: gemini-2.5-flash,\n"
-                  "       gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-3-flash-preview. A listed model can still be\n"
+            print("  Tip: each model has its own free daily limit. Models tested with the course: gemini-3.5-flash-lite\n"
+                  "       (the default), gemini-3.1-flash-lite, gemini-3-flash-preview, gemini-2.5-flash. A listed model can still be\n"
                   "       closed to new accounts: set it in .env, then run  python check_setup.py --online  to test it.")
         except Exception as e:
             fail(*explain_api_error(e, "Gemini"))

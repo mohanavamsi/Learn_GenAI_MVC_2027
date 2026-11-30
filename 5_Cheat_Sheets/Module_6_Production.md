@@ -43,8 +43,9 @@ Start with 20-50 real cases and grow to 200. **Every production bug becomes a te
 | Quality | thumbs up/down, judge scores on sampled traffic |
 | Safety | flagged inputs, injection attempts, refusals |
 
-**Tracing (OpenTelemetry):** one request becomes a tree of timed spans (`retrieve`, `chat <model>`...) with
-`gen_ai.*` attributes, viewable in Langfuse, Phoenix or Grafana. Version every prompt and log its ID.
+**Tracing (OpenTelemetry):** one request becomes a tree of timed spans (`retrieve`, `chat <model>`, `execute_tool ...`)
+with `gen_ai.*` attributes (model, tokens) and the cost. `common/tracing.py` prints the tree; set
+`OTEL_EXPORTER_OTLP_ENDPOINT` to see it in Arize Phoenix or Langfuse. Version every prompt and log its ID.
 
 ## Capstone recipe (Session 30)
 1. Pick a real problem and real users. 2. Get the data right (chunking, metadata). 3. Hybrid retrieval.

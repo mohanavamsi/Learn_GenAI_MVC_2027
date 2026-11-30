@@ -27,8 +27,8 @@ An app on your laptop helps one person; a deployed app helps thousands. Today we
 | 05:00 - 10:00 | Architecture | Frontend, backend, LLM, data stores, observability |
 | 10:00 - 22:00 | Streamlit | Streaming chat UI in ~40 lines |
 | 22:00 - 35:00 | FastAPI | Streaming API backend, validation, rate limits |
-| 35:00 - 43:00 | Docker & deployment | Dockerfile, secrets, cloud options |
-| 43:00 - 55:00 | LLMOps | Monitoring, prompt versioning, CI evals, cost control, scaling |
+| 35:00 - 41:00 | Docker & deployment | Dockerfile, secrets, cloud options |
+| 41:00 - 55:00 | LLMOps & observability | Tracing a RAG app and an agent (hands-on), monitoring, prompt versioning, CI evals, cost |
 | 55:00 - 60:00 | Recap & quiz | Quiz, homework, Session 30 preview |
 
 ---
@@ -118,6 +118,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from common.config import OPENAI_MODEL, GEMINI_MODEL
+from common.tracing import tracer
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger("api")
@@ -184,6 +185,12 @@ def chat(req: ChatRequest, request: Request):
 
     def events():
         t0, usage = time.time(), {}
+        # one span per request; started and ended by hand because a streamed reply runs across many steps
+        span = tracer.start_span("stream_reply") if hasattr(tracer, "start_span") else None
+        if span:
+            span.set_attribute("app.request_id", request_id)
+            span.set_attribute("gen_ai.request.model", OPENAI_MODEL if PROVIDER == "openai" else GEMINI_MODEL)
+            span.set_attribute("app.prompt_version", PROMPT_VERSION)
         try:
             for text, u in stream_tokens([m.model_dump() for m in req.messages]):
                 if text:
@@ -191,10 +198,18 @@ def chat(req: ChatRequest, request: Request):
                 usage = u or usage
             log.info(json.dumps({"request_id": request_id, "provider": PROVIDER, "prompt_version": PROMPT_VERSION,
                                  "latency_s": round(time.time() - t0, 2), **usage}))
+            if span:
+                for key, value in usage.items():                 # input_tokens / output_tokens
+                    span.set_attribute(f"gen_ai.usage.{key}", value)
             yield "data: [DONE]\n\n"
         except Exception as e:                                   # details in logs, friendly message to users
             log.error(json.dumps({"request_id": request_id, "error": str(e)[:300]}))
+            if span:
+                span.record_exception(e)
             yield f"data: {json.dumps({'error': 'The AI service is busy. Please try again.'})}\n\n"
+        finally:
+            if span:
+                span.end()
 
     return StreamingResponse(events(), media_type="text/event-stream", headers={"X-Request-ID": request_id})
 ```
@@ -217,7 +232,7 @@ FastAPI also auto-generates interactive docs at `http://localhost:8000/docs`.
 - **Graceful errors:** friendly messages; details stay in logs.
 - **Config via environment variables** (model name, keys).
 
-# Part 5 - Docker & Deployment (35:00 - 43:00)
+# Part 5 - Docker & Deployment (35:00 - 41:00)
 
 ```
 # 3_Python_Programs/session_29_deployment/Dockerfile
@@ -267,7 +282,7 @@ A `.dockerignore` in the build folder (`3_Python_Programs/.dockerignore`) lists 
 
 Use the platform's secret store (environment variables in the dashboard, cloud secret managers). Never bake keys into images or commit them to git. Rotate keys if exposed.
 
-# Part 6 - LLMOps (43:00 - 55:00)
+# Part 6 - LLMOps & Observability (41:00 - 55:00)
 
 ## What to monitor
 
@@ -285,7 +300,7 @@ Use the platform's secret store (environment variables in the dashboard, cloud s
 - Pin model versions; upgrade only after running evals.
 - Roll out changes gradually (feature flags, A/B tests); keep rollback easy.
 
-## Observability: tracing every request (New in 2027)
+## Observability: tracing every request (hands-on)
 
 Logs tell you THAT something happened; a **trace** shows the whole journey of ONE request as a tree of timed
 steps called **spans**: retrieve -> call the model -> check the answer. When a user says "the bot was slow" or
@@ -295,30 +310,52 @@ steps called **spans**: retrieve -> call the model -> check the answer. When a u
 attribute names (`gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`), so Langfuse,
 Arize Phoenix, Grafana and Datadog all understand the same data.
 
-```
-# 3_Python_Programs/session_29_deployment/03_tracing_otel.py  (the key part)
-with tracer.start_as_current_span("handle_question"):                 # root span = the whole request
-    context = retrieve(question)                                       # its own span inside
-    with tracer.start_as_current_span(f"chat {model}") as span:        # naming rule: "{operation} {model}"
-        span.set_attribute("gen_ai.request.model", model)
-        r = client.models.generate_content(model=model, contents=prompt)
-        span.set_attribute("gen_ai.usage.input_tokens", r.usage_metadata.prompt_token_count)
-        span.set_attribute("gen_ai.usage.output_tokens", r.usage_metadata.candidates_token_count)
-```
+The course's helpers live in `common/tracing.py`: `tracer` for any step, `llm_span()` for an LLM call with the
+GenAI attributes and an estimated cost, and `print_trace()` to show the tree in the terminal, no account needed.
 
-The program prints the trace as a tree in the terminal, no account needed:
+**Demo 1: trace the real Session 14 RAG app** (`03_tracing_otel.py`)
 
 ```
-- handle_question               10950.5 ms
-   - retrieve                          0.0 ms   app.retrieved_chunks=3
-   - chat gemini-3.1-flash-lite    10940.2 ms   gen_ai.usage.input_tokens=80, gen_ai.usage.output_tokens=16
-   - check_answer                      0.1 ms
+with tracer.start_as_current_span("handle_question"):                # root span = the whole request
+    with tracer.start_as_current_span("retrieve") as span:            # which chunks did the model see?
+        hits = retrieve(question)
+        span.set_attribute("app.sources", ", ".join(f"{m['source']} p.{m['page']}" for _, m, _ in hits))
+    with llm_span("gemini", model) as record:                         # span named "chat <model>"
+        r = client.models.generate_content(model=model, contents=prompt, config=...)
+        record(r.usage_metadata.prompt_token_count, r.usage_metadata.candidates_token_count)
 ```
 
-One glance shows the model call took almost all the time. To see traces in a dashboard, swap the printer for an
-OTLP exporter (shown at the end of the program); Langfuse and Arize Phoenix (which runs locally) both accept it.
+```
+- handle_question                    925.0 ms   question=What is the CEO's salary?
+   - retrieve                         20.6 ms   chunks=4, sources=HR_Handbook.pdf p.2, ..., best_distance=0.834
+   - chat gemini-3.5-flash-lite      904.1 ms   input_tokens=448, output_tokens=10
+   - check_answer                      0.0 ms   has_citation=False, said_not_found=True
+```
 
-!! Run it live and point at the slowest span. Ask viewers: "Which step would you optimise first?"
+`best_distance=0.834` tells the story: nothing relevant was retrieved, so the model correctly said it couldn't find it.
+
+**Demo 2: trace an agent** (`04_trace_agent_gemini.py`, the Session 17 tool loop with spans added)
+
+```
+- agent_run                         2442.8 ms   steps=2
+   - step 1                         1541.7 ms
+      - chat gemini-3.5-flash-lite   748.8 ms   input_tokens=240, output_tokens=42
+      - execute_tool calculator        0.1 ms   args={'expression': '(31 - 24) * 1.8'}
+      - execute_tool get_weather     791.7 ms  ERROR   args={'city': 'Hyderabad'}
+   - step 2                          897.8 ms
+      - chat gemini-3.5-flash-lite   897.7 ms   input_tokens=419, output_tokens=55
+```
+
+One question took two model calls and two tools; the weather tool failed (an ERROR span) and the agent recovered.
+Input tokens grow at every step because the whole history is resent: exactly where agent costs come from.
+
+**Demo 3: the API** - `api_fastapi.py` now creates a span for every request (request ID, model, tokens).
+
+**See it in a dashboard:** `pip install arize-phoenix opentelemetry-exporter-otlp`, run `phoenix serve`, put
+`OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:6006` in `.env`, run any traced program, and open
+http://localhost:6006. Langfuse and most monitoring tools accept the same OTLP data.
+
+!! Run Demo 2 live and point at each span: "how many calls did one question need, which step was slow, what failed?" Those are the questions production users will ask you.
 
 ## Evals in CI/CD
 

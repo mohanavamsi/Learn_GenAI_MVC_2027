@@ -2,7 +2,9 @@
 Session 29 - Part 4 - Production-style FastAPI backend with SSE streaming.
 
 Features: Pydantic validation, per-client rate limit, structured JSON logs (request id, prompt version,
-latency, tokens), friendly errors, provider chosen by the PROVIDER env var (openai / gemini).
+latency, tokens), friendly errors, provider chosen by the PROVIDER env var (openai / gemini),
+and an OpenTelemetry span per request (common/tracing.py): set OTEL_EXPORTER_OTLP_ENDPOINT to see
+every request in a dashboard such as Arize Phoenix or Langfuse.
 
 Run:  uvicorn api_fastapi:app --reload        docs at http://localhost:8000/docs
 Test: curl -N -X POST http://localhost:8000/chat -H "Content-Type: application/json" \
@@ -16,6 +18,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from common.config import OPENAI_MODEL, GEMINI_MODEL
+from common.tracing import tracer
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger("api")
@@ -82,6 +85,12 @@ def chat(req: ChatRequest, request: Request):
 
     def events():
         t0, usage = time.time(), {}
+        # one span per request; started and ended by hand because a streamed reply runs across many steps
+        span = tracer.start_span("stream_reply") if hasattr(tracer, "start_span") else None
+        if span:
+            span.set_attribute("app.request_id", request_id)
+            span.set_attribute("gen_ai.request.model", OPENAI_MODEL if PROVIDER == "openai" else GEMINI_MODEL)
+            span.set_attribute("app.prompt_version", PROMPT_VERSION)
         try:
             for text, u in stream_tokens([m.model_dump() for m in req.messages]):
                 if text:
@@ -89,9 +98,17 @@ def chat(req: ChatRequest, request: Request):
                 usage = u or usage
             log.info(json.dumps({"request_id": request_id, "provider": PROVIDER, "prompt_version": PROMPT_VERSION,
                                  "latency_s": round(time.time() - t0, 2), **usage}))
+            if span:
+                for key, value in usage.items():                 # input_tokens / output_tokens
+                    span.set_attribute(f"gen_ai.usage.{key}", value)
             yield "data: [DONE]\n\n"
         except Exception as e:                                   # details in logs, friendly message to users
             log.error(json.dumps({"request_id": request_id, "error": str(e)[:300]}))
+            if span:
+                span.record_exception(e)
             yield f"data: {json.dumps({'error': 'The AI service is busy. Please try again.'})}\n\n"
+        finally:
+            if span:
+                span.end()
 
     return StreamingResponse(events(), media_type="text/event-stream", headers={"X-Request-ID": request_id})

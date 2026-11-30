@@ -107,7 +107,7 @@ The free tier allows about **20 requests per day for each model**, and each sess
 many requests the session uses. To keep going when you hit the limit:
 1. Run `python check_setup.py --models` to see the models your key can use.
 2. Change `GEMINI_MODEL` in `.env` to another one. Every model has its **own** daily limit. Models tested with the
-   course programs: `gemini-2.5-flash`, `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3-flash-preview`.
+   course programs: `gemini-3.5-flash-lite` (the default), `gemini-3.1-flash-lite`, `gemini-3-flash-preview`, `gemini-2.5-flash`.
    If a model answers "Thinking level MINIMAL is not supported", add `GEMINI_THINKING_LEVEL=low` to `.env`.
 3. Programs that need no key never use your quota: almost all of Sessions 2-7, 13, 21 and 23, plus parts of
    12, 14, 15, 28 and 30. Each session README says which programs need a key.

@@ -9,7 +9,7 @@
 |---|---|---|
 | 1 | `01_single_neuron.py` | Weighted sum + bias + activation (the party analogy) |
 | 2 | `02_xor_numpy.py` | Hidden layers solve XOR; backpropagation by hand; try HIDDEN = 1 or 2 |
-| 3 | `03_moons_pytorch.py` | Autograd and the 4-line training heartbeat; test accuracy |
+| 3 (go further) | `03_moons_pytorch.py` | Autograd and the 4-line training heartbeat; test accuracy |
 
 ## Exercises
 - `exercises/homework_dropout.py`: dropout and parameter counting. The solution is in `exercises/solutions/`.

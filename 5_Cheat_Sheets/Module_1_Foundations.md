@@ -57,6 +57,9 @@ for epoch in range(epochs):
 LayerNorm, then a feed-forward network (each token *computes*), then a residual add. A causal mask stops tokens
 from seeing the future.
 
+**The bridge to LLMs (Session 5):** your LSTM predicts the next character; GPT-2 predicts the next token from
+50,257 options. `03_next_token_llm.py` shows those probabilities: generation = predict, sample, append, repeat.
+
 ## Programs to remember
 `02_softmax_temperature.py` · `03_gradient_descent.py` · `02_xor_numpy.py` · `02_tokenizers_tiktoken.py` ·
 `04_semantic_similarity.py` · `02_mini_gpt.py` (a full GPT in about 90 lines)

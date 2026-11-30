@@ -38,7 +38,7 @@ OPENAI_SMART_MODEL = os.getenv("OPENAI_SMART_MODEL", "gpt-4.1")
 OPENAI_REASONING_MODEL = os.getenv("OPENAI_REASONING_MODEL", "o4-mini")
 OPENAI_EMBED_MODEL = os.getenv("OPENAI_EMBED_MODEL", "text-embedding-3-small")
 
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 GEMINI_SMART_MODEL = os.getenv("GEMINI_SMART_MODEL", "gemini-pro-latest")
 GEMINI_EMBED_MODEL = os.getenv("GEMINI_EMBED_MODEL", "gemini-embedding-001")
 
@@ -173,7 +173,7 @@ def _explain(exc):
                 "The free tier allows only about 20 requests per day for EACH model, and you've used them up.",
                 "Option 1: wait until tomorrow (the limit resets daily).\n"
                 "  Option 2: every model has its OWN daily limit. Switch to another model in 3_Python_Programs/.env,\n"
-                "            e.g. GEMINI_MODEL=gemini-3.5-flash-lite  (run  python check_setup.py --models  to list them).\n"
+                "            e.g. GEMINI_MODEL=gemini-3.1-flash-lite  (run  python check_setup.py --models  to list them).\n"
                 "  Option 3: enable billing in Google AI Studio for much higher limits.")
     if status == 429:
         return ("Too many requests too quickly (429 rate limit)",
@@ -184,7 +184,7 @@ def _explain(exc):
                 "To keep demos short, the course turns the model's hidden thinking down to 'minimal'. "
                 "A few models don't allow that level.",
                 "Add  GEMINI_THINKING_LEVEL=low  to 3_Python_Programs/.env, or switch to a model that works with the\n"
-                "  defaults, e.g.  GEMINI_MODEL=gemini-3.5-flash-lite")
+                "  defaults, e.g. the course default  GEMINI_MODEL=gemini-3.5-flash-lite")
     if status in (401, 403) or "API key not valid" in text or "API_KEY_INVALID" in text:
         return (f"The API key was rejected ({status or 'invalid key'})",
                 "The key in 3_Python_Programs/.env is wrong, incomplete, deleted, or not allowed to use this model.",

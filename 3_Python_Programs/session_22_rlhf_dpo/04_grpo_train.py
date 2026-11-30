@@ -1,5 +1,5 @@
 """
-Session 22 - New in 2027 - GRPO with verifiable rewards (RLVR): how reasoning models are trained.
+Session 22 - Part 6 - GRPO with verifiable rewards (RLVR): how reasoning models are trained.
 
 DPO (02_dpo_train.py) learns from preference PAIRS that someone had to judge.
 GRPO learns from REWARDS that code can check automatically - no human labels, no reward model:

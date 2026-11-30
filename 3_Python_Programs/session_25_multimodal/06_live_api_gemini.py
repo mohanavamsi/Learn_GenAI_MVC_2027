@@ -1,5 +1,5 @@
 """
-Session 25 - New in 2027 - Real-time conversation with the Gemini Live API.
+Session 25 - Part 4 - Real-time conversation with the Gemini Live API.
 
 The voice assistant in 04_voice_assistant_*.py chains three separate models (speech-to-text -> LLM ->
 text-to-speech), so every reply waits for all three. A LIVE model is one speech-native model on an open

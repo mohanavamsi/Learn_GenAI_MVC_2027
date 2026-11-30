@@ -8,7 +8,7 @@
 | 2 | `notes_server.py` | An MCP server with tools, a resource and a prompt. Test it with `mcp dev notes_server.py`. |
 | 3 | `02_mcp_client_openai.py` | The app as MCP host: discover tools, convert them, forward calls |
 | 3 | `02_mcp_client_gemini.py` | The Gemini SDK takes an MCP session directly as a tool |
-| 4 | `03_a2a_client.py` (+ `a2a_agent_server.py`) | 🆕 A2A: one agent discovers another through its Agent Card and delegates a task. MCP = agent→tools, A2A = agent→agent |
+| 4 | `03_a2a_client.py` (+ `a2a_agent_server.py`) | A2A: one agent discovers another through its Agent Card and delegates a task. MCP = agent→tools, A2A = agent→agent |
 
 To connect the server to Claude Code: `claude mcp add study-notes -- python <full path>/notes_server.py`.
 

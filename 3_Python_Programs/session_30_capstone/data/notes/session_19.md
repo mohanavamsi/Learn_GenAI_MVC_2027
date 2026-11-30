@@ -13,7 +13,7 @@ Two big ideas today. First, **multi-agent systems**: splitting work among severa
 - Explain MCP: hosts, clients, servers; tools, resources, prompts
 - Build an MCP server in Python and connect it to Claude Desktop or Claude Code
 - Understand MCP security considerations
-- (New in 2027) Explain A2A, the Agent-to-Agent protocol, and how it complements MCP
+- Explain A2A, the Agent-to-Agent protocol, and how it complements MCP; delegate a task to another agent
 
 ## Prerequisites
 
@@ -25,10 +25,11 @@ Two big ideas today. First, **multi-agent systems**: splitting work among severa
 | Time | Segment | What happens |
 |---|---|---|
 | 00:00 - 05:00 | Hook | One agent vs a team of agents |
-| 05:00 - 15:00 | Multi-agent architectures | Patterns, benefits, costs |
-| 15:00 - 27:00 | Hands-on 1 | Orchestrator + parallel sub-agents |
-| 27:00 - 37:00 | MCP concepts | The N x M problem, architecture, primitives |
-| 37:00 - 50:00 | Hands-on 2 | Build an MCP server; connect it to a host |
+| 05:00 - 12:00 | Multi-agent architectures | Patterns, benefits, costs |
+| 12:00 - 22:00 | Hands-on 1 | Orchestrator + parallel sub-agents |
+| 22:00 - 30:00 | MCP concepts | The N x M problem, architecture, primitives |
+| 30:00 - 42:00 | Hands-on 2 | Build an MCP server; connect it to a host |
+| 42:00 - 50:00 | A2A | Agent Cards, tasks; one agent delegates to another (hands-on) |
 | 50:00 - 55:00 | Security & ecosystem | Trust, permissions, prompt injection |
 | 55:00 - 60:00 | Recap & quiz | Quiz, homework, Module 4 preview |
 
@@ -38,7 +39,7 @@ Two big ideas today. First, **multi-agent systems**: splitting work among severa
 
 > Welcome back to MVC! In real companies, big projects aren't done by one person. A manager breaks the work down, specialists work in parallel, and the manager combines the results. AI agents can work the same way. And how do all these agents connect to tools like GitHub, Slack, databases and your files? Through MCP, the Model Context Protocol. Today we build both.
 
-# Part 2 - Multi-Agent Architectures (05:00 - 15:00)
+# Part 2 - Multi-Agent Architectures (05:00 - 12:00)
 
 ## Why multiple agents?
 
@@ -63,7 +64,7 @@ Anthropic's write-up of its multi-agent research system reported large quality g
 
 !! Repeat the Session 18 rule: start simple. Single agent first; go multi-agent only when you see a clear benefit in your evals.
 
-# Part 3 - Hands-on 1: Orchestrator with Parallel Sub-agents (15:00 - 27:00)
+# Part 3 - Hands-on 1: Orchestrator with Parallel Sub-agents (12:00 - 22:00)
 
 ```
 # 3_Python_Programs/session_19_multi_agent_mcp/01_multi_agent_openai.py
@@ -107,7 +108,7 @@ print(asyncio.run(orchestrate("How are Indian startups using generative AI in 20
 
 Discuss on camera: the parallel workers finish in roughly the time of one, and each has its own clean context. Compare total tokens with the single agent from Session 18.
 
-# Part 4 - MCP Concepts (27:00 - 37:00)
+# Part 4 - MCP Concepts (22:00 - 30:00)
 
 ## The N x M problem
 
@@ -142,7 +143,7 @@ Before MCP, every AI app needed a custom integration for every tool: 10 apps x 1
 
 The protocol is JSON-RPC based and includes capability negotiation; newer features include elicitation (servers asking the user for input) and sampling (servers requesting LLM completions through the client).
 
-# Part 5 - Hands-on 2: Build an MCP Server (37:00 - 50:00)
+# Part 5 - Hands-on 2: Build an MCP Server (30:00 - 42:00)
 
 We'll build a "study notes" MCP server using the official Python SDK's FastMCP API.
 
@@ -219,19 +220,7 @@ Now ask: "Save a note for session 6: self-attention uses queries, keys and value
 
 !! Live demo tip: show the tool-approval prompt the host displays before running a tool. It's a great moment to talk about human-in-the-loop security.
 
-# Part 6 - Security & Ecosystem (50:00 - 55:00)
-
-| Risk | Mitigation |
-|---|---|
-| Malicious or compromised servers | Install only servers from trusted sources; review code; pin versions |
-| Prompt injection via tool results (e.g. an issue body containing instructions) | Treat tool output as untrusted; approval for sensitive actions |
-| Over-broad permissions | Least privilege tokens; read-only servers where possible |
-| Tool poisoning (misleading tool descriptions) | Review tool descriptions; use allowlists |
-| Data exfiltration combining tools | Be careful combining tools that read private data with tools that send data out |
-
-**Ecosystem:** official and community servers exist for GitHub, Slack, Google Drive, Postgres, filesystems, browsers, and many SaaS products. Directories and registries help discovery.
-
-## New in 2027: A2A - agents talking to agents
+# Part 6 - A2A: Agents Talking to Agents (42:00 - 50:00)
 
 MCP connects an agent to **tools and data**. **A2A (Agent-to-Agent)**, an open protocol started by Google and now
 run by the Linux Foundation, connects an agent to **other agents**: maybe built by another team, in another
@@ -266,7 +255,19 @@ The demo writes the protocol by hand so you can see every field; real projects u
 
 !! Draw the picture: StudyBuddy (Session 30) could delegate "make a quiz" to a separate Quiz Writer agent over A2A, while it still uses MCP for its notes. Same idea as microservices, for agents.
 
-# Part 7 - Recap & Quiz (55:00 - 60:00)
+# Part 7 - Security & Ecosystem (50:00 - 55:00)
+
+| Risk | Mitigation |
+|---|---|
+| Malicious or compromised servers | Install only servers from trusted sources; review code; pin versions |
+| Prompt injection via tool results (e.g. an issue body containing instructions) | Treat tool output as untrusted; approval for sensitive actions |
+| Over-broad permissions | Least privilege tokens; read-only servers where possible |
+| Tool poisoning (misleading tool descriptions) | Review tool descriptions; use allowlists |
+| Data exfiltration combining tools | Be careful combining tools that read private data with tools that send data out |
+
+**Ecosystem:** official and community servers exist for GitHub, Slack, Google Drive, Postgres, filesystems, browsers, and many SaaS products. Directories and registries help discovery.
+
+# Part 8 - Recap & Quiz (55:00 - 60:00)
 
 ## Key takeaways
 

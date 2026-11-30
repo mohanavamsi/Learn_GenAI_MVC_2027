@@ -10,8 +10,8 @@ The GenAI ecosystem is full of frameworks promising to make LLM apps easy: LangC
 - Understand the problems GenAI frameworks solve
 - Know the main frameworks and their sweet spots
 - Build a RAG chain with LangChain (LCEL)
-- Build a RAG index with LlamaIndex in a few lines
-- Understand graph-based orchestration (LangGraph) at a high level
+- Build a RAG index with LlamaIndex in a few lines (optional deep-dive)
+- Rebuild the agent loop from Sessions 17-18 as a graph with LangGraph
 - Decide between framework and no-framework approaches
 - Use observability tools (tracing) for LLM apps
 
@@ -25,11 +25,12 @@ The GenAI ecosystem is full of frameworks promising to make LLM apps easy: LangC
 | Time | Segment | What happens |
 |---|---|---|
 | 00:00 - 05:00 | Hook | Same RAG app: 80 lines vs 15 lines - which is better? |
-| 05:00 - 15:00 | The framework landscape | What problems frameworks solve; main options |
-| 15:00 - 25:00 | LangChain concepts | Models, prompts, parsers, retrievers, LCEL, LangGraph |
-| 25:00 - 32:00 | LlamaIndex concepts | Loaders, indexes, query engines |
-| 32:00 - 47:00 | Hands-on | RAG in LangChain and LlamaIndex; compare with plain Python |
-| 47:00 - 55:00 | Decision guide & observability | When to use what; tracing tools |
+| 05:00 - 12:00 | The framework landscape | What problems frameworks solve; main options |
+| 12:00 - 22:00 | LangChain concepts | Models, prompts, parsers, retrievers, LCEL, LangGraph |
+| 22:00 - 27:00 | LlamaIndex (optional) | Loaders, indexes, query engines |
+| 27:00 - 37:00 | Hands-on 1 | RAG with LangChain (LlamaIndex version optional); compare with plain Python |
+| 37:00 - 50:00 | Hands-on 2 | The agent loop as a graph with LangGraph |
+| 50:00 - 55:00 | Decision guide & observability | When to use what; tracing tools |
 | 55:00 - 60:00 | Recap & quiz | Quiz, homework, Session 17 preview |
 
 ---
@@ -38,7 +39,7 @@ The GenAI ecosystem is full of frameworks promising to make LLM apps easy: LangC
 
 > Welcome back to MVC! In Session 14 we built RAG in about 80 lines of plain Python. Today I'll show the same app in 15 lines with LlamaIndex. So should you always use a framework? Not necessarily. Frameworks save time but add abstraction, dependencies and debugging difficulty. By the end of today you'll know exactly when to reach for one.
 
-# Part 2 - The Framework Landscape (05:00 - 15:00)
+# Part 2 - The Framework Landscape (05:00 - 12:00)
 
 ## Problems frameworks solve
 
@@ -64,7 +65,7 @@ The GenAI ecosystem is full of frameworks promising to make LLM apps easy: LangC
 
 !! Frameworks change fast and break APIs between versions. Pin versions in requirements.txt and tell viewers which version you used on screen.
 
-# Part 3 - LangChain Concepts (15:00 - 25:00)
+# Part 3 - LangChain Concepts (12:00 - 22:00)
 
 | Component | Role |
 |---|---|
@@ -94,7 +95,7 @@ LangGraph models an app as a **graph**: nodes are steps (LLM calls, tools), edge
                         [rewrite query] -> back to [retrieve]
 ```
 
-# Part 4 - LlamaIndex Concepts (25:00 - 32:00)
+# Part 4 - LlamaIndex Concepts, Optional Deep-Dive (22:00 - 27:00)
 
 | Component | Role |
 |---|---|
@@ -105,7 +106,7 @@ LangGraph models an app as a **graph**: nodes are steps (LLM calls, tools), edge
 | Query engines | Retrieval + synthesis in one object |
 | Chat engines | Conversational query engines with memory |
 
-# Part 5 - Hands-on (32:00 - 47:00)
+# Part 5 - Hands-on 1: RAG with a Framework (27:00 - 37:00)
 
 ## Demo 1: RAG with LangChain
 
@@ -151,7 +152,7 @@ for piece in chain.stream("Summarize the travel policy."):          # streaming 
 print()
 ```
 
-## Demo 2: RAG with LlamaIndex
+## Demo 2 (optional): RAG with LlamaIndex
 
 ```
 # 3_Python_Programs/session_16_frameworks/02_rag_llamaindex_openai.py
@@ -188,7 +189,52 @@ for s in resp.source_nodes:
 | Dependencies | Few | Many | Many |
 | Best when | Simple app, full control, long-lived production | Many integrations, chains, LangGraph agents | Document-heavy RAG |
 
-# Part 6 - Decision Guide & Observability (47:00 - 55:00)
+# Part 6 - Hands-on 2: The Agent Loop as a Graph with LangGraph (37:00 - 50:00)
+
+In Sessions 17-18 you write the agent loop by hand: ask the model, run its tools, send the results back, repeat.
+LangGraph draws that same loop as a **graph**: **nodes** are steps, **edges** decide what happens next, and a shared
+**state** (the message list) flows through.
+
+```
+START -> [agent] --(asked for a tool?)--> [tools] --+
+            ^                                        |
+            +----------------------------------------+
+            +--(no tool call)--> END
+```
+
+```
+# 3_Python_Programs/session_16_frameworks/03_agent_langgraph_openai.py  (the key part; Gemini: 03_agent_langgraph_gemini.py)
+@tool
+def gst(amount: float) -> float:
+    """Add 18% Indian GST to an amount in rupees."""      # the docstring is what the model reads
+    return round(amount * 1.18, 2)
+
+graph = StateGraph(MessagesState)
+graph.add_node("agent", agent)                          # one model call that may ask for tools
+graph.add_node("tools", ToolNode(TOOLS))                 # runs the requested tools
+graph.add_edge(START, "agent")
+graph.add_conditional_edges("agent", tools_condition)   # tool call? -> "tools", otherwise -> END
+graph.add_edge("tools", "agent")                        # back to the model: the loop
+app = graph.compile()
+```
+
+Tested output for "A team plan costs Rs 1,499 a month. What do 12 months cost including GST?":
+
+```
+[agent] asks for [('multiply', {'a': 1499, 'b': 12})]
+[tools] 17988.0
+[agent] asks for [('gst', {'amount': 17988})]
+[tools] 21225.84
+[agent] The cost for 12 months including GST is Rs 21,225.84.
+```
+
+**What the graph buys you:** saved state you can pause and resume (checkpointers), human-approval steps before
+risky tools, branches, and several agents in one graph, without rewriting the loop. **What it costs:** another
+abstraction to learn and debug. Build the loop by hand first (Session 17), then reach for a graph when you need those features.
+
+!! Draw the graph on screen next to the Session 17 while-loop. Learners should see they are the same thing.
+
+# Part 7 - Decision Guide & Observability (50:00 - 55:00)
 
 ## When to use a framework
 
@@ -216,9 +262,9 @@ Tracing records every step (prompt, retrieved docs, model output, latency, token
 | Langfuse | Open source; self-hostable; framework-agnostic |
 | Arize Phoenix | Open source; OpenTelemetry-based tracing and evals |
 | Weights & Biases Weave | Tracing plus experiment tracking |
-| OpenTelemetry | Vendor-neutral standard (GenAI semantic conventions) |
+| OpenTelemetry | Vendor-neutral standard (GenAI semantic conventions); hands-on in Session 29 |
 
-# Part 7 - Recap & Quiz (55:00 - 60:00)
+# Part 8 - Recap & Quiz (55:00 - 60:00)
 
 ## Key takeaways
 

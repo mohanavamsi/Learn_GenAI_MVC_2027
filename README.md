@@ -11,7 +11,8 @@ Every session comes with:
 
 Plus, for the whole course: two-page [cheat sheets](5_Cheat_Sheets/) for each module, a [glossary](GLOSSARY.md) of every term,
 a [progress tracker](PROGRESS.md), an [FAQ](FAQ.md) and the [roadmap](ROADMAP.md).
-🆕 **New in the 2027 edition:** A2A agents (Session 19), GRPO training (22), the Gemini Live API (25) and OpenTelemetry tracing (29).
+**Up to date for 2027:** table-aware RAG (Session 15), LangGraph (16), A2A agents (19), GRPO training (22), the Gemini Live API (25)
+and OpenTelemetry tracing of real apps (29).
 
 ## 🚀 Start here
 
@@ -35,9 +36,10 @@ whether it needs an API key or a GPU, and how many free Gemini requests it uses.
 |---|---|---|---|
 | 🟢 **Beginner**: new to Python or to AI | [GETTING_STARTED.md](3_Python_Programs/GETTING_STARTED.md), then Sessions 1, 2, 8 and 9 | Run each program as it is. Read its top comment and the `STEP` comments, then try its "Try:" experiment. Use the free Gemini key. | The GPU sessions (20-22, 24): read the handout now, run them later on Google Colab |
 | 🟡 **Intermediate**: you know Python and have used ChatGPT or an API | Session 1 (quickly), then Sessions 9-17 | Compare each `_gemini.py` with its `_openai.py` twin. Do the exercises before opening `solutions/`. Point the RAG app (14-15) at your own PDFs. | Sessions 2-3 if you already know ML basics |
+| ⚡ **Builder fast track**: you want to build apps quickly | Sessions 1, 4, 6, then 8-19 | Skim the theory parts of 2-5 later; every hands-on part works on its own | Sessions 2, 3, 5 and 7 at first |
 | 🔴 **Advanced**: you have built things with LLM APIs | Sessions 6, 10-12, then 15, 17-22 and 27-29 | Read `3_Python_Programs/common/config.py`, run the training sessions on Colab, add evals and CI to your own project (27, 29), extend StudyBuddy (30) | Sessions 1, 8 and 9 |
 
-🟢 Beginner · 🟡 Intermediate · 🔴 Advanced · 🎓 Capstone (everyone finishes here)
+🟢 Beginner · 🟡 Intermediate · 🔴 Advanced · ⚡ Builder fast track · 🎓 Capstone (everyone finishes here)
 
 **The whole course can be done for free:** the Gemini free tier for the API programs, local programs that need
 no key at all (most of Sessions 2-7, 13, 21 and 23), Ollama for local models (Session 23) and Google Colab's free GPU

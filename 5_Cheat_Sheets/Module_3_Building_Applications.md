@@ -26,12 +26,14 @@ System prompt: "Answer ONLY from the documents. If it's not there, say you could
 | Retrieved, but ranked low | **rerank** with a cross-encoder (retrieve 20, keep 4) |
 | Follow-up questions fail | rewrite them into standalone queries using the chat history |
 | Retrieved, but the answer is wrong | improve the prompt; check faithfulness |
+| Answers about **tables** fail | one chunk per table row that repeats the column names (`pdfplumber`); or let a multimodal model read the page |
 
 **Measure it:** recall@k and MRR for retrieval; an LLM judge for correctness and faithfulness.
 
 ## Frameworks (Session 16)
 Plain Python: full control, easiest to debug. LangChain: integrations and streaming. LlamaIndex: the fewest lines
-for document RAG. Learn the plain version first; the framework is plumbing.
+for document RAG. **LangGraph**: the agent loop as a graph (agent node, tools node, a conditional edge back) with
+saved state and human-approval steps. Learn the plain version first; the framework is plumbing.
 
 ## Tool use: the loop (Session 17)
 

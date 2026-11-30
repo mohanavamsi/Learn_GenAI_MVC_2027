@@ -1,5 +1,5 @@
 """
-Session 19 - New in 2027 - An A2A (Agent-to-Agent) server: the "Quiz Writer" agent.
+Session 19 - Part 6 - An A2A (Agent-to-Agent) server: the "Quiz Writer" agent.
 
 MCP connects an agent to TOOLS. A2A connects an agent to OTHER AGENTS - possibly built by another team,
 in another language, with another LLM. Each A2A agent:

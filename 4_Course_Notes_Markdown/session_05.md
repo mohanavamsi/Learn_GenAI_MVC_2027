@@ -13,6 +13,7 @@ Language is a sequence: word order changes meaning. Before Transformers, the go-
 - Explain the encoder-decoder (Seq2Seq) architecture and its bottleneck
 - Understand the original idea of attention (Bahdanau, 2014)
 - Train a character-level LSTM that generates text
+- See a real LLM's next-token probabilities, and connect your LSTM to how ChatGPT-style models generate
 
 ## Prerequisites
 
@@ -24,10 +25,10 @@ Language is a sequence: word order changes meaning. Before Transformers, the go-
 | Time | Segment | What happens |
 |---|---|---|
 | 00:00 - 05:00 | Hook | Predictive keyboard on your phone |
-| 05:00 - 17:00 | RNNs | Hidden state, unrolling, BPTT |
-| 17:00 - 27:00 | LSTM & GRU | Gates, cell state, long memory |
-| 27:00 - 37:00 | Seq2Seq & attention | Encoder-decoder, the bottleneck, attention's fix |
-| 37:00 - 50:00 | Hands-on | Character-level LSTM text generator in PyTorch |
+| 05:00 - 14:00 | RNNs | Hidden state, unrolling, BPTT |
+| 14:00 - 21:00 | LSTM & GRU | Gates, cell state, long memory |
+| 21:00 - 30:00 | Seq2Seq & attention | Encoder-decoder, the bottleneck, attention's fix |
+| 30:00 - 50:00 | Hands-on | Character-level LSTM text generator; a real LLM's next-token probabilities (GPT-2) |
 | 50:00 - 55:00 | Limitations | Why RNNs lost to Transformers |
 | 55:00 - 60:00 | Recap & quiz | Quiz, homework, Session 6 preview |
 
@@ -37,7 +38,7 @@ Language is a sequence: word order changes meaning. Before Transformers, the go-
 
 > Welcome back to MVC! Open the keyboard on your phone and type "I'll see you". It suggests "tomorrow" or "soon". That's a sequence model predicting the next word, a tiny cousin of ChatGPT. For years these suggestions were powered by RNNs and LSTMs. Today we'll build one ourselves and train it to write text, character by character.
 
-# Part 2 - Recurrent Neural Networks (05:00 - 17:00)
+# Part 2 - Recurrent Neural Networks (05:00 - 14:00)
 
 ## Why not a normal network?
 
@@ -82,7 +83,7 @@ We unroll the network and backpropagate through every time step. Gradients get m
 
 Example: "The **cat**, which my neighbor adopted from the shelter last spring after months of searching, **was** hungry." To choose "was" (not "were"), the model must remember "cat" across many words.
 
-# Part 3 - LSTM and GRU (17:00 - 27:00)
+# Part 3 - LSTM and GRU (14:00 - 21:00)
 
 The **Long Short-Term Memory** network (Hochreiter & Schmidhuber, 1997) adds a **cell state**: a conveyor belt that carries information across many steps with minimal change, controlled by **gates**.
 
@@ -98,7 +99,7 @@ Because the cell state is updated by *addition* rather than repeated multiplicat
 
 > LSTM upgrades the sticky note into a notebook with a smart editor: one rule decides what to erase, one decides what to write, and one decides what to read out loud right now.
 
-# Part 4 - Seq2Seq and the Birth of Attention (27:00 - 37:00)
+# Part 4 - Seq2Seq and the Birth of Attention (21:00 - 30:00)
 
 ## Encoder-decoder
 
@@ -131,7 +132,7 @@ Generating "l'IA":    attention weights over source ->  I: 0.05   love: 0.10   A
 
 !! This is the cliffhanger for Session 6. In 2017 Google researchers asked: if attention is so powerful, do we need the recurrence at all? The answer, "Attention Is All You Need", gave us the Transformer.
 
-# Part 5 - Hands-on: Character-level LSTM Text Generator (37:00 - 50:00)
+# Part 5 - Hands-on: From a Character LSTM to a Real LLM (30:00 - 50:00)
 
 We'll train an LSTM to predict the next character, then sample from it to generate new text. This is a real generative language model, just small.
 
@@ -202,6 +203,25 @@ for step in range(2001):
 4. Try temperature 0.3 (repetitive) vs 1.2 (chaotic).
 
 !! Good free text sources: Project Gutenberg (Shakespeare, Sherlock Holmes). For a fun channel moment, train it on your own video transcripts and let it "write" an MVC intro.
+
+## A real LLM does exactly the same thing
+
+Your LSTM predicts the next **character**. GPT-2, a small open model you can run on any laptop, predicts the
+next **token**, with a vocabulary of 50,257 tokens. Same task, much bigger model. Let's look inside:
+
+```
+# 3_Python_Programs/session_05_sequence_models/03_next_token_llm.py  (the key part)
+ids = tok(text, return_tensors="pt").input_ids
+logits = model(ids).logits[0, -1]                     # a score for every token in the vocabulary
+probs = torch.softmax(logits / temperature, dim=-1)   # Session 2's softmax, at real scale
+choice = int(torch.multinomial(probs, 1))             # sampling: likely tokens win more often, not always
+```
+
+For "The best way to learn programming is to", GPT-2 gives `' learn'` 17.9%, `' get'` 4.6%, `' be'` 4.1%...
+Generation is just that step in a loop: pick a token, append it, predict again. Every chatbot you will build
+in this course does exactly this, billions of times a day.
+
+!! Run 03_next_token_llm.py right after the LSTM demo and change TEMPERATURE to 0.3 and 1.5 live. This one picture links Session 2 (softmax and temperature), Session 5 (next-token prediction) and Session 7 (how LLMs are trained).
 
 # Part 6 - Why RNNs Lost to Transformers (50:00 - 55:00)
 

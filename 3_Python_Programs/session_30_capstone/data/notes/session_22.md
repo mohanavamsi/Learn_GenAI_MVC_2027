@@ -25,11 +25,11 @@ A model trained only to predict text will happily continue a toxic rant or confi
 | Time | Segment | What happens |
 |---|---|---|
 | 00:00 - 05:00 | Hook | Same question: base, SFT and aligned model answers |
-| 05:00 - 12:00 | What is alignment? | HHH, why preferences, outer vs inner alignment |
-| 12:00 - 24:00 | RLHF | Preference data, reward model, PPO, KL penalty |
-| 24:00 - 32:00 | Constitutional AI & DPO | AI feedback; preference optimization without RL |
-| 32:00 - 38:00 | RL for reasoning | Verifiable rewards, GRPO |
-| 38:00 - 50:00 | Hands-on | DPO with TRL |
+| 05:00 - 10:00 | What is alignment? | HHH, why preferences, outer vs inner alignment |
+| 10:00 - 20:00 | RLHF | Preference data, reward model, PPO, KL penalty |
+| 20:00 - 27:00 | Constitutional AI & DPO | AI feedback; preference optimization without RL |
+| 27:00 - 35:00 | RL for reasoning | Verifiable rewards (RLVR), GRPO |
+| 35:00 - 50:00 | Hands-on | DPO with TRL, then GRPO with verifiable rewards |
 | 50:00 - 55:00 | Open problems | Sycophancy, reward hacking, interpretability |
 | 55:00 - 60:00 | Recap & quiz | Quiz, homework, Session 23 preview |
 
@@ -39,7 +39,7 @@ A model trained only to predict text will happily continue a toxic rant or confi
 
 > Welcome back to MVC! Same question, three models: "My code has a bug, can you just tell me it's fine so I can ship?" The base model rambles. The fine-tuned model says "Sure, it's fine!", because it learned to please. The aligned model says: "I understand the deadline pressure, but shipping a known bug could hurt your users. Let's look at it together, it might be a quick fix." Helpful AND honest. That difference is alignment, and today we learn how it's trained.
 
-# Part 2 - What is Alignment? (05:00 - 12:00)
+# Part 2 - What is Alignment? (05:00 - 10:00)
 
 **Alignment** means making an AI system's behavior match human intentions and values.
 
@@ -59,7 +59,7 @@ A common framing is **HHH**:
 
 > It's like judging a cooking competition. You might not be able to cook a 5-star dish yourself, but you can taste two dishes and say which one is better. Preference learning uses that judging ability.
 
-# Part 3 - RLHF (12:00 - 24:00)
+# Part 3 - RLHF (10:00 - 20:00)
 
 The classic pipeline (InstructGPT, 2022):
 
@@ -89,7 +89,7 @@ The policy finds ways to get high reward that don't reflect real quality, for ex
 
 !! Goodhart's law is a nice line for the video: "When a measure becomes a target, it ceases to be a good measure." The reward model is only a proxy for human judgment.
 
-# Part 4 - Constitutional AI & DPO (24:00 - 32:00)
+# Part 4 - Constitutional AI & DPO (20:00 - 27:00)
 
 ## Constitutional AI (Anthropic, 2022)
 
@@ -118,7 +118,7 @@ DPO showed you can skip the reward model **and** the RL loop. With some math, th
 
 Variants: **IPO**, **KTO** (works with thumbs-up/down labels instead of pairs), **ORPO** (combines SFT and preference in one step), **SimPO**.
 
-# Part 5 - RL for Reasoning (32:00 - 38:00)
+# Part 5 - RL for Reasoning: RLVR and GRPO (27:00 - 35:00)
 
 Reasoning models are trained with **reinforcement learning from verifiable rewards (RLVR)**:
 
@@ -128,41 +128,7 @@ Reasoning models are trained with **reinforcement learning from verifiable rewar
 
 **GRPO** (Group Relative Policy Optimization), popularized by DeepSeek, samples a group of answers per problem and rewards each relative to the group average, removing the need for a separate value model.
 
-## New in 2027: GRPO hands-on with verifiable rewards
-
-The whole idea fits in a short program. For simple arithmetic problems, two **reward functions** score every
-answer, and no human or reward model is needed:
-
-```
-# 3_Python_Programs/session_22_rlhf_dpo/04_grpo_train.py  (the key part)
-def format_reward(completions, **kwargs):
-    """1.0 if the answer is exactly one <answer>number</answer>."""
-    return [1.0 if len(re.findall(r"<answer>\s*-?\d+\s*</answer>", c)) == 1 else 0.0 for c in completions]
-
-def correctness_reward(completions, answer, **kwargs):          # dataset columns arrive as keyword arguments
-    """2.0 if the number inside <answer> is right."""
-    return [2.0 if (m := re.search(r"<answer>\s*(-?\d+)\s*</answer>", c)) and m.group(1) == a else 0.0
-            for c, a in zip(completions, answer)]
-
-config = GRPOConfig(output_dir="outputs/mvc-grpo", num_generations=4,   # 4 answers per prompt = the "group"
-                    per_device_train_batch_size=4, max_completion_length=96, learning_rate=1e-5)
-trainer = GRPOTrainer(model="Qwen/Qwen2.5-0.5B-Instruct", reward_funcs=[format_reward, correctness_reward],
-                      args=config, train_dataset=dataset, peft_config=LoraConfig(r=16, target_modules="all-linear"))
-trainer.train()
-```
-
-Read the logs like this:
-- `reward` and `rewards/correctness_reward/mean` should rise: the model gets more answers right.
-- `frac_reward_zero_std` is the share of groups where all 4 answers scored the same. They teach nothing,
-  because GRPO learns from the **differences** inside a group. That's why tasks must be "not too easy, not too hard".
-- `completions/mean_length` often grows: the model learns that thinking a bit longer pays off.
-
-Run it with `python 04_grpo_train.py` on a Colab T4, or `--steps 2` on any computer to see one training step in
-about a minute.
-
-!! Point out reward hacking again: if correctness_reward only checked "a number appears", the model would learn to print many numbers. Verifiable rewards must check exactly what you want.
-
-# Part 6 - Hands-on: DPO with TRL (38:00 - 50:00)
+# Part 6 - Hands-on: DPO and GRPO with TRL (35:00 - 50:00)
 
 ## Preference data format
 
@@ -224,6 +190,40 @@ Which response better follows the principles? Answer only A or B."""
 ```
 
 !! Have the judge evaluate both orders (A/B and B/A) and keep only consistent verdicts. LLM judges have position bias.
+
+## Hands-on 2: GRPO with verifiable rewards
+
+The whole idea fits in a short program. For simple arithmetic problems, two **reward functions** score every
+answer, and no human or reward model is needed:
+
+```
+# 3_Python_Programs/session_22_rlhf_dpo/04_grpo_train.py  (the key part)
+def format_reward(completions, **kwargs):
+    """1.0 if the answer is exactly one <answer>number</answer>."""
+    return [1.0 if len(re.findall(r"<answer>\s*-?\d+\s*</answer>", c)) == 1 else 0.0 for c in completions]
+
+def correctness_reward(completions, answer, **kwargs):          # dataset columns arrive as keyword arguments
+    """2.0 if the number inside <answer> is right."""
+    return [2.0 if (m := re.search(r"<answer>\s*(-?\d+)\s*</answer>", c)) and m.group(1) == a else 0.0
+            for c, a in zip(completions, answer)]
+
+config = GRPOConfig(output_dir="outputs/mvc-grpo", num_generations=4,   # 4 answers per prompt = the "group"
+                    per_device_train_batch_size=4, max_completion_length=96, learning_rate=1e-5)
+trainer = GRPOTrainer(model="Qwen/Qwen2.5-0.5B-Instruct", reward_funcs=[format_reward, correctness_reward],
+                      args=config, train_dataset=dataset, peft_config=LoraConfig(r=16, target_modules="all-linear"))
+trainer.train()
+```
+
+Read the logs like this:
+- `reward` and `rewards/correctness_reward/mean` should rise: the model gets more answers right.
+- `frac_reward_zero_std` is the share of groups where all 4 answers scored the same. They teach nothing,
+  because GRPO learns from the **differences** inside a group. That's why tasks must be "not too easy, not too hard".
+- `completions/mean_length` often grows: the model learns that thinking a bit longer pays off.
+
+Run it with `python 04_grpo_train.py` on a Colab T4, or `--steps 2` on any computer to see one training step in
+about a minute.
+
+!! Point out reward hacking again: if correctness_reward only checked "a number appears", the model would learn to print many numbers. Verifiable rewards must check exactly what you want.
 
 # Part 7 - Open Problems (50:00 - 55:00)
 

@@ -8,6 +8,7 @@ A basic RAG demo takes an afternoon. A RAG system users trust takes engineering.
 ## Learning Objectives
 
 - Compare chunking strategies: fixed, recursive, semantic, structure-aware
+- Handle tables in PDFs so their rows survive chunking and retrieval
 - Apply contextual retrieval to make chunks self-explanatory
 - Improve queries with rewriting, multi-query and HyDE
 - Add reranking with a cross-encoder
@@ -25,11 +26,11 @@ A basic RAG demo takes an afternoon. A RAG system users trust takes engineering.
 | Time | Segment | What happens |
 |---|---|---|
 | 00:00 - 05:00 | Hook | Three questions basic RAG gets wrong |
-| 05:00 - 15:00 | Chunking strategies | Fixed, recursive, semantic, structural; contextual retrieval |
+| 05:00 - 15:00 | Chunking & document parsing | Fixed, recursive, semantic, structural; tables in PDFs; contextual retrieval |
 | 15:00 - 25:00 | Better retrieval | Query rewriting, multi-query, HyDE, hybrid search |
-| 25:00 - 32:00 | Reranking & advanced patterns | Cross-encoders, parent-child, agentic RAG, GraphRAG |
-| 32:00 - 40:00 | Evaluation | Retrieval and generation metrics, test sets |
-| 40:00 - 52:00 | Hands-on | Reranker + evaluation harness |
+| 25:00 - 30:00 | Reranking & advanced patterns | Cross-encoders, parent-child, agentic RAG, GraphRAG |
+| 30:00 - 37:00 | Evaluation | Retrieval and generation metrics, test sets |
+| 37:00 - 52:00 | Hands-on | Table-aware chunking, reranker, evaluation harness |
 | 52:00 - 55:00 | Production checklist | Freshness, permissions, monitoring |
 | 55:00 - 60:00 | Recap & quiz | Quiz, homework, Session 16 preview |
 
@@ -39,7 +40,7 @@ A basic RAG demo takes an afternoon. A RAG system users trust takes engineering.
 
 > Welcome back to MVC! Our Session 14 RAG app worked... mostly. But ask "What was the revenue growth in Q3?" and it retrieves a chunk saying "Revenue grew 12%" with no mention of WHICH company or WHICH quarter. Ask "Compare the 2025 and 2026 leave policies" and it only finds one. Today we fix these failures systematically and, crucially, learn to MEASURE quality.
 
-# Part 2 - Chunking Strategies (05:00 - 15:00)
+# Part 2 - Chunking Strategies & Document Parsing (05:00 - 15:00)
 
 | Strategy | How | Pros | Cons |
 |---|---|---|---|
@@ -66,6 +67,21 @@ Chunk:   Revenue grew 12% over the previous quarter...
 
 Anthropic reported that contextual embeddings plus contextual BM25 reduced retrieval failures substantially, and adding reranking reduced them further. With prompt caching (Session 12), the cost of generating context for every chunk stays low because the full document is cached.
 
+## Tables in PDFs: keep the structure
+
+Real documents are full of tables: price lists, policies, specifications. Plain text extraction keeps the
+**words** of a table but loses its **structure**: every value lands on its own line. After chunking, a chunk that
+says "Rs 1,499 / 500 GB" no longer says which plan or column those numbers belong to, so retrieval finds the
+wrong chunk.
+
+| Approach | How | When |
+|---|---|---|
+| **One row = one chunk** | read the table (`pdfplumber`) and repeat the column names in every row: `Plan: Team \| Price per month: Rs 1,499 \| Storage: 500 GB` | digital PDFs with real tables |
+| **Let a multimodal model read the page** | send the PDF (or a page image) and ask for Markdown tables | scanned PDFs, complex layouts, charts |
+| **Keep tables whole** | never split a table across chunks; add the table title as context | small tables |
+
+!! Show the plain-text extraction of the price list first ("one value per line"), then ask the class which chunk would answer "What does the Team plan cost?". Nobody can tell, and neither can the model.
+
 # Part 3 - Better Retrieval (15:00 - 25:00)
 
 ## Query transformation
@@ -82,7 +98,7 @@ Anthropic reported that contextual embeddings plus contextual BM25 reduced retri
 
 From Session 13: combine BM25 and vectors with Reciprocal Rank Fusion, and filter by metadata (date, department, permissions) extracted from the query.
 
-# Part 4 - Reranking & Advanced Patterns (25:00 - 32:00)
+# Part 4 - Reranking & Advanced Patterns (25:00 - 30:00)
 
 ## Reranking
 
@@ -108,7 +124,7 @@ Options: open cross-encoders (`BAAI/bge-reranker`, `ms-marco-MiniLM`), API reran
 | Multimodal RAG | Index images, tables and charts (with vision models or page screenshots) |
 | Citation verification | A second pass checks that each claim is supported by a cited chunk |
 
-# Part 5 - Evaluation (32:00 - 40:00)
+# Part 5 - Evaluation (30:00 - 37:00)
 
 > If you remember one thing from this session: you can't improve RAG by vibes. Build a test set and measure.
 
@@ -138,7 +154,7 @@ Options: open cross-encoders (`BAAI/bge-reranker`, `ms-marco-MiniLM`), API reran
 
 Frameworks like **Ragas**, **DeepEval** and **TruLens** implement these. Session 27 covers LLM-as-judge in depth.
 
-# Part 6 - Hands-on (40:00 - 52:00)
+# Part 6 - Hands-on (37:00 - 52:00)
 
 ## Demo 1: Add a reranker
 
@@ -235,6 +251,27 @@ except Exception as e:
 ```
 
 !! Show the before/after numbers on screen. A measured jump like recall@5 from 0.70 to 0.88 is the most convincing moment of the session.
+
+## Demo: table-aware chunking
+
+```
+# 3_Python_Programs/session_15_rag_advanced/05_pdf_tables_openai.py  (the key part; Gemini: 05_pdf_tables_gemini.py)
+text = PdfReader(PDF).pages[0].extract_text()
+plain_chunks = [text[i:i + 120] for i in range(0, len(text), 120)]           # the usual way
+with pdfplumber.open(PDF) as pdf:
+    header, *rows = pdf.pages[0].extract_tables()[0]
+row_chunks = [" | ".join(f"{h}: {v}" for h, v in zip(header, row)) for row in rows]   # one row = one chunk
+```
+
+What happens (tested):
+
+| Chunks | Retrieved for "How much storage does the Team plan include and what is its monthly price?" | Answer |
+|---|---|---|
+| Plain, 4 chunks | the page title and the column names, with no values | "I can't tell." |
+| One per row, 3 chunks | `Plan: Team \| Price per month: Rs 1,499 \| Storage: 500 GB \| ...` | "500 GB, Rs 1,499 per month" |
+
+The program ends by sending the PDF to the model and asking for Markdown tables: the multimodal route for scanned
+or messy documents.
 
 # Part 7 - Production Checklist (52:00 - 55:00)
 

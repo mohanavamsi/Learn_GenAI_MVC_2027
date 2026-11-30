@@ -36,6 +36,7 @@ Tip: press **Ctrl+F** (Cmd+F on a Mac) to find a word.
 ## D
 - **Data minimisation**: sending only the personal data you really need (or none) to an AI service. *Session 28*
 - **Diffusion model**: an image model that learns to remove noise step by step, turning random noise into a picture. *Session 24*
+- **DiT (Diffusion Transformer)**: an image generator that uses a Transformer instead of a U-Net to remove noise; behind Stable Diffusion 3 and FLUX. *Session 24*
 - **Docker**: packages an app and everything it needs into a container that runs the same everywhere. *Session 29*
 - **DPO (Direct Preference Optimization)**: aligns a model directly from pairs of "chosen vs rejected" answers, without a separate reward model. *Session 22*
 
@@ -49,6 +50,7 @@ Tip: press **Ctrl+F** (Cmd+F on a Mac) to find a word.
 - **FastAPI**: a Python framework for building web APIs; used to serve the course's AI backend. *Session 29*
 - **Few-shot prompting**: showing the model a few examples of the task inside the prompt. *Session 10*
 - **Fine-tuning**: further training a pretrained model on your own examples to change its behaviour or style. *Session 20*
+- **Flow matching**: training an image model to follow a straight path from noise to image, so fewer steps are needed. *Session 24*
 - **Function calling**: see *Tool use*. *Session 17*
 
 ## G
@@ -81,6 +83,7 @@ Tip: press **Ctrl+F** (Cmd+F on a Mac) to find a word.
 - **KV cache**: stored attention keys and values from earlier tokens, so generation doesn't recompute them. *Sessions 6, 23*
 
 ## L
+- **LangGraph**: a framework that builds agents as graphs of nodes (steps) and edges (what runs next), with saved state. *Session 16*
 - **Latency**: how long a response takes; "time to first token" is what users feel most. *Sessions 11, 29*
 - **Lethal trifecta**: private data + untrusted content + a way to send data out; together they make prompt injection dangerous. *Session 28*
 - **Live API (realtime API)**: an open connection to a speech-native model that streams spoken answers back in about a second. *Session 25*
@@ -150,6 +153,7 @@ Tip: press **Ctrl+F** (Cmd+F on a Mac) to find a word.
 - **System prompt**: instructions that set the model's role and rules for the whole conversation. *Sessions 1, 9*
 
 ## T
+- **Table-aware chunking**: turning each table row into its own chunk that repeats the column names, so retrieval keeps the structure. *Session 15*
 - **Temperature**: a setting that controls randomness: low = focused and repeatable, high = varied and creative. *Sessions 1, 2*
 - **Thinking tokens**: hidden reasoning tokens a model writes before its answer; they are billed as output. *Session 10*
 - **Token**: a small piece of text (often part of a word) that models read and write; also the unit of billing. *Session 4*

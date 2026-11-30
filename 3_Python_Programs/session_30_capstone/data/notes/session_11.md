@@ -59,7 +59,7 @@ client.responses.create(
 
 # Gemini (google-genai)
 client.models.generate_content(
-    model="gemini-2.5-flash",
+    model="gemini-3.5-flash-lite",
     contents="Give me an analogy for an API.",
     config=types.GenerateContentConfig(system_instruction="You are a helpful tutor.",
                                        max_output_tokens=1024, temperature=0.7),
