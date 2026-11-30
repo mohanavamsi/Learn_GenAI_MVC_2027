@@ -97,5 +97,10 @@ for training (Sessions 20-24). The free Gemini tier allows about 20 requests per
   - **OpenAI:** paid, pay as you go. Get it at https://platform.openai.com/api-keys
 - Optional: a GPU, or free **Google Colab**, for the training and image sessions (20–24)
 
+## 📜 License
+
+- **Code** (`programs/`): [MIT License](LICENSE). Use it freely in your own projects, including commercial ones.
+- **Course content** (`course_notes/`, `pdfs/`, `slides/`): [CC BY-NC 4.0](LICENSE-CONTENT.md). Share and adapt it with credit to Mohana Vamsi Chidipilli (MVC), but not for commercial use.
+
 ## 📺 About
 Created by **Mohana Vamsi Chidipilli** for the **[MVC YouTube channel](https://www.youtube.com/@mohanavamsichidipilli)**. If this course helps you, [subscribe to the channel](https://www.youtube.com/@mohanavamsichidipilli), star ⭐ this repository, and share your capstone project in the comments!
