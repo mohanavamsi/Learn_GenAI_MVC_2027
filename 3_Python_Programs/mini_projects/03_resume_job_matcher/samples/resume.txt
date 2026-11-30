@@ -1,0 +1,25 @@
+PRIYA SHARMA
+Hyderabad, India | priya.sharma@example.com | github.com/priya-example
+
+SUMMARY
+Python developer with 3 years of experience building data pipelines and REST APIs. Recently completed the
+"Learn Generative AI in 30 Sessions" course and built a RAG chatbot over company documents.
+
+EXPERIENCE
+Software Engineer, DataWorks Pvt Ltd (2023 - present)
+- Built FastAPI services used by 40,000 daily users; cut p95 latency from 900 ms to 250 ms
+- Designed ETL pipelines in Python and SQL (PostgreSQL), processing 2 million rows a day
+- Set up Docker-based deployments and GitHub Actions CI
+
+Junior Developer, WebNest (2022 - 2023)
+- Maintained Django web apps; wrote unit tests with pytest
+
+PROJECTS
+- Policy Q&A bot: RAG over 200 HR PDFs with Chroma, sentence-transformers and Gemini; added citations
+- Expense tracker: Streamlit app that reads receipt photos with a vision model
+
+SKILLS
+Python, SQL, FastAPI, Django, Docker, Git, PostgreSQL, Streamlit, LangChain (basic), prompt engineering
+
+EDUCATION
+B.Tech, Computer Science, JNTU Hyderabad (2022)

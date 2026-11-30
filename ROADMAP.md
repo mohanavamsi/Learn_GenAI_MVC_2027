@@ -12,6 +12,7 @@ What's planned next for the course. Have an idea or want one of these sooner? Sa
 - **Gemini Live API** (Session 25): real-time spoken conversation, first audio in about a second
 - **Tracing with OpenTelemetry** (Session 29): a real RAG app, an agent and an API, in the terminal or Arize Phoenix
 - Slides as PDF, module cheat sheets, a glossary, a progress tracker and an FAQ
+- **7 mini projects**: complete Streamlit apps (chatbot, RAG, resume matcher, receipts, travel agent, transcripts, text-to-SQL)
 - An evaluation quality gate that really fails CI, and a Dockerfile for the StudyBuddy capstone
 
 ## 🔜 Next

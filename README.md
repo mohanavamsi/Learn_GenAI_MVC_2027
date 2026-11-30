@@ -53,9 +53,25 @@ for training (Sessions 20-24). The free Gemini tier allows about 20 requests per
 | [`1_Handouts_PDF/`](1_Handouts_PDF/) | 30 PDF handouts, ready to read or print |
 | [`2_Slides_PDF/`](2_Slides_PDF/) | 30 slide decks as PDF (16:9), the same slides used in the videos |
 | [`3_Python_Programs/`](3_Python_Programs/) | Runnable code: one folder per session, plus setup scripts and the beginner guide |
+| [`3_Python_Programs/mini_projects/`](3_Python_Programs/mini_projects/) | 🛠️ 7 small, complete apps (chatbot, RAG, agent, text-to-SQL...) with Gemini or OpenAI |
 | [`4_Course_Notes_Markdown/`](4_Course_Notes_Markdown/) | The source text of all 30 sessions (Markdown), easy to read right here on GitHub |
 | [`5_Cheat_Sheets/`](5_Cheat_Sheets/) | A two-page summary of each of the 6 modules (Markdown and PDF), great for revision |
 | [`GLOSSARY.md`](GLOSSARY.md) · [`PROGRESS.md`](PROGRESS.md) · [`FAQ.md`](FAQ.md) | Every term in one sentence · your checklist for 30 sessions · answers to common questions |
+
+## 🛠️ Mini projects: 7 small apps you can show off
+
+After learning each technique, see it inside a complete app. Each is one Streamlit web app with sample data and a
+Gemini/OpenAI switch. Details: [3_Python_Programs/mini_projects/](3_Python_Programs/mini_projects/).
+
+| App | After session | Level |
+|---|---|---|
+| 🎓 [Study Buddy Chatbot](3_Python_Programs/mini_projects/01_study_buddy_chatbot/): personas, memory, streaming | 12 | 🟢 |
+| 🧾 [Resume ↔ Job Matcher](3_Python_Programs/mini_projects/03_resume_job_matcher/): structured output, rubrics | 10 | 🟢 |
+| 📚 [Company Policy Q&A](3_Python_Programs/mini_projects/02_policy_qa_rag/): RAG with citations | 15 | 🟡 |
+| 📝 [Transcript Summarizer](3_Python_Programs/mini_projects/06_transcript_summarizer/): meetings and YouTube videos | 15 | 🟡 |
+| 🧾 [Expense Assistant](3_Python_Programs/mini_projects/04_expense_assistant/): read receipts with vision | 25 | 🟡 |
+| 🧳 [Travel Planner Agent](3_Python_Programs/mini_projects/05_travel_planner_agent/): tools and the agent loop | 18 | 🔴 |
+| 🗄️ [Chat with Your Data](3_Python_Programs/mini_projects/07_chat_with_data_sql/): text-to-SQL with guardrails | 18 | 🔴 |
 
 ## 📚 All 30 sessions
 

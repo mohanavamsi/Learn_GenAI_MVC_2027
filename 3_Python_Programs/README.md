@@ -74,6 +74,10 @@ from common.config import gemini_client, GEMINI_MODEL                <- keys + m
 **Suggested way to study:** run the program once, read the docstring and the STEP comments, compare the
 `_gemini.py` and `_openai.py` versions side by side, then do the "Try" experiment and the exercise.
 
+### Mini projects
+[`mini_projects/`](mini_projects/) has 7 small, complete Streamlit apps (chatbot, RAG, resume matcher, receipts,
+travel agent, transcript summarizer, chat with your data). Run one with `streamlit run app.py` in its folder.
+
 ## 3. Folder map
 
 | Module | Sessions |

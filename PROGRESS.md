@@ -68,6 +68,16 @@ your notes app. Change `[ ]` to `[x]` as you go. Each session has five steps:
 | 29 | [Deploying GenAI Apps - Streamlit, FastAPI, Docker & LLMOps](3_Python_Programs/session_29_deployment/) | 🔴 | [ ] | [ ] | [ ] | [ ] | [ ] |
 | 30 | [Capstone Project, Career Roadmap & the Future of GenAI](3_Python_Programs/session_30_capstone/) | 🎓 | [ ] | [ ] | [ ] | [ ] | [ ] |
 
+## 🛠️ Mini projects (run it, read it, then change one thing)
+
+- [ ] 1. Study Buddy Chatbot (after Session 12)
+- [ ] 3. Resume ↔ Job Matcher (after Session 10)
+- [ ] 2. Company Policy Q&A (after Session 15)
+- [ ] 6. Transcript Summarizer (after Session 15)
+- [ ] 4. Expense Assistant (after Session 25)
+- [ ] 5. Travel Planner Agent (after Session 18)
+- [ ] 7. Chat with Your Data (after Session 18)
+
 ## 🎯 Milestones
 
 - [ ] Ran my first AI program (Session 1)

@@ -24,6 +24,8 @@ __pycache__/
 **/notes.json
 **/todo.json
 **/input.wav
+**/expenses.csv
+**/sales.db
 **/*.srt
 
 # ---- editors / operating systems ----

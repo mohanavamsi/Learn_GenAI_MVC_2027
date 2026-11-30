@@ -1,0 +1,20 @@
+[00:00] Anita (Product): Good morning everyone. Agenda today: the StudyBuddy launch date, the free-tier limits, and who owns the onboarding video.
+[00:25] Ravi (Engineering): Quick status first. The RAG index is done, retrieval recall is at 1.0 on our 30 test questions, and the quiz feature works end to end.
+[01:10] Anita: Great. Any blockers for launch?
+[01:15] Ravi: One. The free Gemini tier gives us about 20 requests per day per model. A single quiz uses 3 to 5 requests, so heavy users will hit the limit by lunch.
+[01:48] Meera (Design): Can we show a friendly message when that happens instead of an error?
+[02:02] Ravi: Yes, the course config already explains 429 errors in plain English. I'll surface that message in the UI.
+[02:30] Anita: Good. Let's also add a fallback model. Ravi, can you make the model switch automatic?
+[02:41] Ravi: I can, but automatic switching hides costs. I suggest a setting in the sidebar instead, plus a counter of requests used today.
+[03:15] Anita: Fair. Decision: a sidebar model switch and a request counter, no automatic switching.
+[03:30] Meera: For onboarding, I'd like a two-minute video that shows the three main features: explain, quiz, and grade.
+[03:52] Anita: Who can record it?
+[03:55] Meera: I'll write the script by Thursday. Kiran usually records our videos.
+[04:10] Kiran (Marketing): Happy to. I need the final UI by Friday to record on Monday.
+[04:28] Anita: Then the launch date. If the video is ready Monday, can we launch Wednesday the 10th?
+[04:40] Ravi: Wednesday works if the request counter is merged by Friday.
+[04:52] Anita: Decision: launch on Wednesday the 10th. Ravi merges the counter by Friday, Meera sends the script Thursday, Kiran records Monday.
+[05:15] Meera: One open question: do we support Hindi and Telugu at launch?
+[05:22] Anita: Not at launch. Let's collect feedback first and revisit in two weeks.
+[05:40] Kiran: I'll also prepare a short LinkedIn post for launch day.
+[05:50] Anita: Perfect. Thanks all, see you Friday.

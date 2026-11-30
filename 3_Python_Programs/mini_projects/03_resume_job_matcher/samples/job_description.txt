@@ -1,0 +1,21 @@
+GenAI Engineer - CloudMinds AI (Bengaluru, hybrid)
+
+About the role
+You will build LLM-powered features for our customer-support platform: retrieval-augmented chatbots,
+AI agents that use tools, and the evaluation systems that keep them reliable.
+
+Must have
+- 2+ years of professional Python experience
+- Experience building REST APIs (FastAPI or Flask)
+- Hands-on experience with LLM APIs (OpenAI, Gemini or Anthropic) and prompt engineering
+- RAG: embeddings, vector databases, chunking, retrieval quality
+- Docker and CI/CD
+
+Nice to have
+- Evaluation of LLM apps (LLM-as-judge, test sets, metrics)
+- Agent frameworks (LangGraph or similar) and MCP
+- Observability: OpenTelemetry, Langfuse or similar
+- Cloud experience (AWS or GCP)
+
+What we offer
+Learning budget, flexible hours, a team that ships to real users every week.
