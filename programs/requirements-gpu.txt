@@ -1,0 +1,15 @@
+# Optional heavy packages (Sessions 3-7, 20-25). A GPU (or Google Colab) is recommended.
+#   pip install -r requirements-gpu.txt
+torch
+transformers
+datasets
+accelerate
+peft
+trl
+bitsandbytes ; platform_system == "Linux"
+diffusers
+openai-whisper
+sounddevice
+scipy
+pyttsx3
+opencv-python

@@ -1,0 +1,23 @@
+# Example Capstone Plan – StudyBuddy AI
+
+- **Problem and users:** Learners watching a 30-hour course forget concepts, can't find where a topic was explained, and have no practice questions. The users are MVC viewers, mostly beginners and intermediate developers.
+- **Success criteria (with numbers):**
+  - Retrieval recall@5 of at least 0.95 on 30 questions (measured: 1.00)
+  - At least 90% of live answers judged correct and cited to the right session
+  - 100% of manipulation attempts politely refused
+  - First answer within 5 seconds
+  - Under 20 API calls per evaluation run
+- **Architecture:** RAG over the course notes (hybrid vector + BM25 search), plus 3 tools: `search_notes`, `make_quiz`, `check_answers`. No fine-tuning: the knowledge changes when the notes change, so RAG fits better (Session 20).
+- **MVP scope:**
+  - In: Q&A with citations, quizzes with hidden answers, a web UI, offline and live evaluations.
+  - Later: progress tracking, spaced repetition, voice mode, Telugu and Hindi answers.
+- **Evaluation:**
+  - 30 offline retrieval questions, one per session.
+  - 4 live tests judged by an LLM with a rubric: 3 that must cite a session, 1 manipulation attempt.
+  - Grow to 30+ live tests before launch.
+- **Deployment:** Streamlit Community Cloud, with API keys stored as secrets (Session 29).
+- **Risks and mitigations:**
+  - Prompt injection inside the notes: `<notes>` tags and a system-prompt rule.
+  - Hallucinated quiz answers: quizzes are generated only from retrieved notes, and invalid questions are dropped.
+  - Cost: history is capped at 20 messages and tool steps at 6.
+  - Free-tier limits: retrieval is evaluated offline first.

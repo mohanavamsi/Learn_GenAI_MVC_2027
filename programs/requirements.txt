@@ -1,0 +1,33 @@
+# Core packages for all sessions (CPU friendly). Install with:  pip install -r requirements.txt
+openai>=1.60
+google-genai>=1.0
+python-dotenv
+numpy
+pandas
+matplotlib
+scikit-learn
+tiktoken
+sentence-transformers
+chromadb
+rank_bm25
+pypdf
+reportlab
+pydantic>=2
+requests
+streamlit
+fastapi
+uvicorn[standard]
+# mcp 2.x renamed FastMCP (used in Session 19), so stay on the 1.x line
+mcp[cli]>=1.2,<2
+ollama
+pytest
+langchain
+langchain-openai
+langchain-google-genai
+langchain-community
+langchain-chroma
+langchain-huggingface
+llama-index
+llama-index-llms-openai
+llama-index-llms-google-genai
+llama-index-embeddings-huggingface

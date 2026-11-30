@@ -1,0 +1,25 @@
+"""
+Session 25 - Bonus - Speech-to-text via the OpenAI API (no local model needed).
+
+OpenAI has a dedicated transcription endpoint: upload the file, get the text back.
+Use any short recording: a voice note from your phone (mp3, m4a, wav) works well.
+
+Run:      python 03_transcribe_api_openai.py path/to/audio.mp3
+Expected: the transcript of your recording.
+"""
+# Setup line (same in every program): lets Python find the shared "common" folder. You can skip reading it.
+import sys, pathlib; sys.path.append(str(next(p for p in pathlib.Path(__file__).resolve().parents if (p / "common").is_dir())))
+import os
+from common.config import openai_client
+
+TRANSCRIBE_MODEL = os.getenv("OPENAI_TRANSCRIBE_MODEL", "whisper-1")
+
+# STEP 1: which file? (given on the command line)
+path = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "audio.mp3")
+if not path.exists():
+    sys.exit(f"Audio file not found: {path}\nUsage: python 03_transcribe_api_openai.py path/to/your_recording.mp3")
+
+# STEP 2: upload it to the transcription endpoint
+with path.open("rb") as f:
+    t = openai_client().audio.transcriptions.create(model=TRANSCRIBE_MODEL, file=f)
+print(t.text)

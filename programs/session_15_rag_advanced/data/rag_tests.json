@@ -1,0 +1,11 @@
+[
+  {"question": "How many paid leave days do full-time employees get?", "expected": "24 days per calendar year", "source": "HR_Handbook.pdf", "page": 1},
+  {"question": "Can I carry forward unused leave?", "expected": "Yes, up to 10 days", "source": "HR_Handbook.pdf", "page": 1},
+  {"question": "How many days a week can I work from home?", "expected": "Up to 2 days with manager approval", "source": "HR_Handbook.pdf", "page": 2},
+  {"question": "What is the daily meal allowance when travelling?", "expected": "Rs 1,200", "source": "HR_Handbook.pdf", "page": 2},
+  {"question": "How long does a full charge take?", "expected": "2 hours with USB-C", "source": "Product_Manual.pdf", "page": 1},
+  {"question": "How do I reset the headphones?", "expected": "Hold power and volume-down for 10 seconds until the LED flashes red three times", "source": "Product_Manual.pdf", "page": 1},
+  {"question": "What is the warranty period?", "expected": "18 months from purchase", "source": "Product_Manual.pdf", "page": 2},
+  {"question": "Are the headphones waterproof?", "expected": "No, IPX4 splash resistant only", "source": "Product_Manual.pdf", "page": 2},
+  {"question": "What is the CEO's salary?", "expected": "Not in the documents (should abstain)"}
+]

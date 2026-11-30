@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+# Generated vector databases, listed by name. A wildcard like "*_db/" would also
+# hide the session_13_embeddings_vector_db/ course folder.
+**/chroma_db/
+**/rag_db/
+**/offline_db/
+**/studybuddy_db/
+**/outputs/

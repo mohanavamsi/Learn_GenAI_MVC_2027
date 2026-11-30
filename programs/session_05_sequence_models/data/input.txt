@@ -1,0 +1,8 @@
+The quick brown fox jumps over the lazy dog. Generative AI learns patterns from data and creates new content.
+Welcome to MVC, where we learn Generative AI in thirty sessions. Today we study sequence models.
+A recurrent neural network reads one token at a time and keeps a hidden state, a summary of everything seen so far.
+The long short-term memory network adds a cell state, a conveyor belt that carries information across many steps.
+Gates decide what to forget, what to write, and what to reveal. Attention lets the decoder look back at every word.
+In 2017 researchers asked whether recurrence was needed at all. The answer was the Transformer, and it changed everything.
+Practice makes progress. Keep learning, keep building, and share what you create with the community.
+(Replace this file with a longer text, for example a public-domain book from Project Gutenberg, for much better results.)

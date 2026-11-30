@@ -1,0 +1,9 @@
+Quarterly Operations Report - Q3 2026 (MVC Learning Platform)
+
+Subscribers grew from 42,000 to 51,500 (+22.6%). Most growth came from the GenAI course series.
+Video hosting costs rose 31% because of higher-resolution uploads; the current CDN contract expires in January.
+Two of five support staff resigned in August. Average ticket response time increased from 6 hours to 19 hours.
+A payment gateway outage on 14 September lasted 5 hours; about 380 renewals failed and 120 were not recovered.
+The mobile app crash rate on Android 14 is 3.2%, above the 1% target. A fix is planned but not yet scheduled.
+Marketing proposes a Rs 15 lakh campaign for Q4. Finance recommends waiting until the CDN contract is renegotiated.
+The board must decide by 30 November whether to hire two support staff or outsource support to a vendor.

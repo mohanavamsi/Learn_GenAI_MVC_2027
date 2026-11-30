@@ -1,0 +1,14 @@
+# Basic packages - a quick install (a few minutes) that is enough to START the course.
+# Covers Sessions 1, 2, 8–12 and the Session 7 calculator (and the API parts of other sessions).
+# Later sessions need the full set:  pip install -r requirements.txt
+openai>=1.60
+google-genai>=1.0
+python-dotenv
+numpy
+matplotlib
+scikit-learn
+tiktoken
+pydantic>=2
+requests
+pypdf
+reportlab

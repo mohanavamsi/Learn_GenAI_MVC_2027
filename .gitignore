@@ -1,0 +1,35 @@
+# ---- author-only files (build scripts, drafts) - kept locally, never uploaded ----
+_private/
+
+# ---- secrets: NEVER commit API keys ----
+.env
+*.env
+!.env.example
+
+# ---- Python ----
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# ---- files the programs generate when you run them ----
+# Vector databases are listed by name. Do NOT use a wildcard like "*_db/" here:
+# it would also hide the session_13_embeddings_vector_db/ course folder.
+**/chroma_db/
+**/rag_db/
+**/offline_db/
+**/studybuddy_db/
+**/outputs/
+**/workspace/
+**/notes.json
+**/todo.json
+**/input.wav
+**/*.srt
+
+# ---- editors / operating systems ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+~$*.pptx
+~$*.docx

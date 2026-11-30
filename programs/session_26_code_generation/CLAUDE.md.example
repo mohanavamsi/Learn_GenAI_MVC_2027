@@ -1,0 +1,17 @@
+# Example project memory file for AI coding agents (Claude Code reads CLAUDE.md; others read AGENTS.md)
+
+## Commands
+- Install: `pip install -r requirements.txt`
+- Test: `pytest -q`
+- Lint: `ruff check .`
+
+## Code style
+- Python 3.11+, type hints on public functions, f-strings.
+- Keep functions under ~40 lines; prefer pure functions.
+
+## Architecture
+- `api/` FastAPI routes, `services/` business logic, `db/` SQLAlchemy models.
+
+## Gotchas
+- Never commit `.env`. Use `config.py` to read settings.
+- Tests use a temporary SQLite database; don't point them at production.

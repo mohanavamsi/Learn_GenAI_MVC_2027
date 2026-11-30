@@ -1,0 +1,15 @@
+# Session 27 - The same idea with promptfoo (npm install -g promptfoo; promptfoo eval; promptfoo view)
+description: MVC support-bot prompt comparison
+prompts:
+  - "Classify the ticket as billing, technical, account or other: {{ticket}}"
+  - "You are a support agent. Classify into exactly one of billing, technical, account, other. Reply with the label only. Ticket: {{ticket}}"
+providers:
+  - openai:gpt-4.1-mini
+  - google:gemini-2.5-flash
+tests:
+  - vars: { ticket: "I was charged twice this month" }
+    assert: [{ type: icontains, value: billing }]
+  - vars: { ticket: "App crashes on Android 14" }
+    assert: [{ type: icontains, value: technical }]
+  - vars: { ticket: "How do I change my email?" }
+    assert: [{ type: icontains, value: account }]
