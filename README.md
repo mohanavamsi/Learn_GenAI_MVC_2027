@@ -2,6 +2,8 @@
 
 A complete, free course that takes you from **"What is Generative AI?"** to **building, evaluating and deploying your own AI applications**. There are 30 sessions of about 1 hour each, created by **Mohana Vamsi Chidipilli** for the **MVC** YouTube channel.
 
+📺 **Watch the videos:** [youtube.com/@mohanavamsichidipilli](https://www.youtube.com/@mohanavamsichidipilli)
+
 Every session comes with:
 - 📄 **a PDF handout**: the full lesson with explanations, diagrams, a quiz and homework
 - 📊 **a slide deck** (PowerPoint), with speaker notes
@@ -96,4 +98,4 @@ for training (Sessions 20-24). The free Gemini tier allows about 20 requests per
 - Optional: a GPU, or free **Google Colab**, for the training and image sessions (20–24)
 
 ## 📺 About
-Created by **Mohana Vamsi Chidipilli** for the **MVC** YouTube channel. If this course helps you, subscribe to the channel, star ⭐ this repository, and share your capstone project in the comments!
+Created by **Mohana Vamsi Chidipilli** for the **[MVC YouTube channel](https://www.youtube.com/@mohanavamsichidipilli)**. If this course helps you, [subscribe to the channel](https://www.youtube.com/@mohanavamsichidipilli), star ⭐ this repository, and share your capstone project in the comments!

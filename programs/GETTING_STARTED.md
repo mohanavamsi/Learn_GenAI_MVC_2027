@@ -52,7 +52,7 @@ VS Code is a free editor for reading and running code.
 
 ## Step 3: Get the course files
 
-The course lives in the GitHub repository **Learn_GenAI_MVC_2027** (the link is in the video description).
+The course lives in the GitHub repository **Learn_GenAI_MVC_2027** (the link is in the description of every video on the [MVC YouTube channel](https://www.youtube.com/@mohanavamsichidipilli)).
 
 1. On the repository page, click the green **Code** button, then **Download ZIP**.
    *(If you know Git, you can run `git clone <repository link>` instead.)*
@@ -173,4 +173,4 @@ Good news: for the common API problems above, the programs print a short **[prob
 box instead of a long error. Bugs in code you write yourself still show Python's normal error (the traceback):
 read its **last line** first, it says what went wrong.
 
-Still stuck? Run `python check_setup.py`, copy its output (it never shows your full key), and paste it in the video comments.
+Still stuck? Run `python check_setup.py`, copy its output (it never shows your full key), and paste it in the comments of the matching video on the [MVC YouTube channel](https://www.youtube.com/@mohanavamsichidipilli).

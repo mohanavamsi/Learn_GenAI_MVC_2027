@@ -1,6 +1,6 @@
 # MVC – Learning Generative AI in 30 Sessions: Programs
 
-Runnable, commented programs for every session of the MVC YouTube series by **Mohana Vamsi Chidipilli**.
+Runnable, commented programs for every session of the [MVC YouTube series](https://www.youtube.com/@mohanavamsichidipilli) by **Mohana Vamsi Chidipilli**.
 Every program that calls an LLM comes in two versions, **`*_openai.py`** and **`*_gemini.py`**. Both versions have the same structure, so you can compare the two APIs line by line.
 
 ## 1. One-time setup
