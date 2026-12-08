@@ -1,0 +1,32 @@
+name: Smoke test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: 3_Python_Programs
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: 3_Python_Programs/requirements-basic.txt
+
+      - name: Install basic packages
+        run: pip install -r requirements-basic.txt ruff
+
+      - name: Lint (real errors only - undefined names, broken syntax)
+        run: ruff check --select E9,F63,F7,F82 .
+
+      - name: Compile everything + run offline programs (no API keys)
+        run: python tools/smoke_test.py
